@@ -510,6 +510,22 @@ watch(route, loadPage)
               <button :disabled="!draft.trim()">发送</button>
             </form>
           </div>
+          <aside class="chat-rail" aria-label="行程信息">
+            <section class="rail-card">
+              <p class="eyebrow">TRAVELER</p>
+              <h2>{{ session.user?.nickname || '旅行者' }}</h2>
+              <p class="rail-meta">{{ membershipLabel }} · {{ selectedUser }}</p>
+            </section>
+            <section class="rail-card">
+              <div class="rail-title"><h2>最近订单</h2><span>{{ orders.length }}</span></div>
+              <button v-for="item in orders" :key="item.orderId" class="rail-order" @click="navigate(`/me/orders/${item.orderId}`)">
+                <span><strong>{{ item.orderNo }}</strong><small>{{ orderTypeLabel(item.orderTypeCode) }}</small></span>
+                <b>{{ orderStatusLabel(item.statusCode) }}</b>
+              </button>
+              <p v-if="!orders.length" class="muted">暂无订单</p>
+            </section>
+            <button class="rail-link" @click="navigate('/me')">查看全部订单 →</button>
+          </aside>
         </section>
       </template>
 
@@ -574,7 +590,7 @@ watch(route, loadPage)
         <header class="section-header"><div><h2>我的订单</h2><p>查看订单详情，并在具体订单内处理取消。</p></div><span>{{ orders.length }} 笔</span></header>
         <section class="card-list">
           <article v-for="item in orders" :key="item.orderId" class="order-card">
-            <div class="order-meta"><span>{{ item.orderNo }}</span><b>{{ orderStatusLabel(item.statusCode) }}</b></div>
+            <div class="order-meta"><span>{{ item.orderNo }}</span><b :class="['status-pill', item.statusCode]">{{ orderStatusLabel(item.statusCode) }}</b></div>
             <h3>{{ orderTypeLabel(item.orderTypeCode) }}</h3>
             <div class="order-footer"><span>{{ formatDate(item.createdAt) }}</span><strong>¥{{ Number(item.payableAmount).toFixed(2) }}</strong></div>
             <div class="order-actions">
@@ -587,11 +603,11 @@ watch(route, loadPage)
       </template>
 
       <template v-else-if="order">
-        <header class="page-header"><div><button class="back" @click="navigate(operation ? `/me/orders/${order.orderId}` : '/me')">← 返回</button><p class="eyebrow">{{ order.orderNo }}</p><h1>{{ pageTitle }}</h1></div><span class="status-pill">{{ orderStatusLabel(order.statusCode) }}</span></header>
+        <header class="page-header"><div><button class="back" @click="navigate(operation ? `/me/orders/${order.orderId}` : '/me')">← 返回</button><p class="eyebrow">{{ order.orderNo }}</p><h1>{{ pageTitle }}</h1></div><span :class="['status-pill', order.statusCode]">{{ orderStatusLabel(order.statusCode) }}</span></header>
 
         <section v-if="!operation" class="detail-grid">
           <article class="panel wide"><h2>订单明细</h2><div v-for="item in order.items" :key="item.orderItemId" class="line-item"><span><strong>{{ item.productName }}</strong><small>{{ orderTypeLabel(item.productTypeCode) }} · {{ item.travelerName || '未填写出行人' }} · {{ formatDateTime(item.travelTime) }}</small></span><b>¥{{ Number(item.saleAmount).toFixed(2) }}</b></div><div class="total"><span>实付款</span><strong>¥{{ Number(order.payableAmount).toFixed(2) }}</strong></div><div v-if="Number(order.refundedAmount) > 0" class="total"><span>已退款</span><strong>¥{{ Number(order.refundedAmount).toFixed(2) }}</strong></div></article>
-          <article class="panel wide"><h2>退款记录</h2><div v-for="record in refundRecords" :key="record.refundId" class="refund-row"><span class="status-pill">{{ refundStatusLabel(record.statusCode) }}</span><div><strong>¥{{ Number(record.amount).toFixed(2) }}</strong><p>{{ record.refundNo }}</p><small>{{ formatDateTime(record.processedAt || record.createdAt) }}</small></div></div><p v-if="!refundRecords.length" class="muted">该订单暂无退款记录。</p></article>
+          <article class="panel wide"><h2>退款记录</h2><div v-for="record in refundRecords" :key="record.refundId" class="refund-row"><span :class="['status-pill', record.statusCode]">{{ refundStatusLabel(record.statusCode) }}</span><div><strong>¥{{ Number(record.amount).toFixed(2) }}</strong><p>{{ record.refundNo }}</p><small>{{ formatDateTime(record.processedAt || record.createdAt) }}</small></div></div><p v-if="!refundRecords.length" class="muted">该订单暂无退款记录。</p></article>
           <article class="panel actions wide"><h2>订单操作</h2><button v-if="canCancel" class="danger-outline" @click="navigate(`/me/orders/${order.orderId}/cancel`)">取消订单</button><span v-else class="muted">当前没有其他可用操作</span></article>
         </section>
 

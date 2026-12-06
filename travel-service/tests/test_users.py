@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from conftest import error_envelope, unwrap
+
 
 def test_get_me(client, auth_headers):
     response = client.get("/api/v1/me", headers=auth_headers)
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["userId"] > 0
     assert "statusCode" in data
 
@@ -14,14 +16,16 @@ def test_get_me_requires_user_header(client):
     response = client.get("/api/v1/me")
 
     assert response.status_code == 401
-    assert response.json()["detail"] == "缺少请求头 X-User-Id"
+    body = error_envelope(response)
+    assert body["code"] == "UNAUTHORIZED"
+    assert body["message"] == "缺少请求头 X-User-Id 或 Authorization"
 
 
 def test_get_travelers(client, auth_headers):
     response = client.get("/api/v1/me/travelers", headers=auth_headers, params={"pageNo": 1, "pageSize": 5})
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert "list" in data
     assert "total" in data
     assert data["pageNo"] == 1
@@ -39,7 +43,7 @@ def test_create_update_delete_traveler(client, auth_headers, now_stamp):
     create_response = client.post("/api/v1/me/travelers", headers=auth_headers, json=create_payload)
 
     assert create_response.status_code == 200
-    created = create_response.json()
+    created = unwrap(create_response)
     traveler_id = created["travelerId"]
     assert created["statusCode"] == "active"
     assert created["identityNoMasked"] is not None
@@ -57,7 +61,7 @@ def test_create_update_delete_traveler(client, auth_headers, now_stamp):
     )
 
     assert update_response.status_code == 200
-    updated = update_response.json()
+    updated = unwrap(update_response)
     assert updated["travelerId"] == traveler_id
     assert updated["travelerName"] == update_payload["travelerName"]
     assert updated["phone"] == update_payload["phone"]
@@ -68,7 +72,7 @@ def test_create_update_delete_traveler(client, auth_headers, now_stamp):
     )
 
     assert delete_response.status_code == 200
-    deleted = delete_response.json()
+    deleted = unwrap(delete_response)
     assert deleted["travelerId"] == traveler_id
     assert deleted["statusCode"] == "inactive"
 
@@ -77,7 +81,7 @@ def test_get_member_account(client, auth_headers):
     response = client.get("/api/v1/me/member-account", headers=auth_headers)
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["userId"] > 0
     assert "pointsBalance" in data
 
@@ -90,6 +94,6 @@ def test_get_point_ledger(client, auth_headers):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert "list" in data
     assert "total" in data
