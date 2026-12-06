@@ -5,9 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="de0c05cb-a006-4824-b958-bb002f61d17b" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/customer-service/atguigu/app/routers/auth.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/customer-service/atguigu/app/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/customer-service/atguigu/app/app.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/customer-service/atguigu/app/services/auth.py" beforeDir="false" afterPath="$PROJECT_DIR$/customer-service/atguigu/app/services/auth.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/.env" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/.env" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/validator/answer.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/validator/answer.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/validator/jev.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/validator/jev.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/customer-service/atguigu/app/worker/ai.py" beforeDir="false" afterPath="$PROJECT_DIR$/customer-service/atguigu/app/worker/ai.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/test/README.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -43,7 +46,7 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "master",
-    "last_opened_file_path": "C:/Users/18705/Desktop/尚硅谷大模型项目实战之电商小二/travel-data/ai-service",
+    "last_opened_file_path": "C:/Users/18705/Desktop/尚硅谷大模型项目实战之电商小二/travel-data",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
     "node.js.detected.package.tslint": "true",
@@ -57,9 +60,9 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data" />
       <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\ai-service" />
       <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\customer-service" />
-      <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\ai-service\test" />
@@ -164,7 +167,7 @@
       <option name="presentableId" value="Default" />
       <updated>1796459350304</updated>
       <workItem from="1796459351540" duration="901000" />
-      <workItem from="1796478670437" duration="22386000" />
+      <workItem from="1796478670437" duration="32254000" />
     </task>
     <servers />
   </component>

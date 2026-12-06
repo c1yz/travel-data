@@ -10,6 +10,9 @@
 | `test_customer_service.py` | dev-token 三种角色、非法入参 422、JWT 签发/解析、Redis 配置 | 不需要启动服务和数据库 |
 | `test_ai_service.py` | 18 个工具、4 个技能、3 个页面动作、校验器规则、澄清卡片、提示词、客户端 | 不需要 LLM 和数据库 |
 | `test_integration_live.py` | travel/customer/ai 三个服务是否在运行、标题和 dev-token | 服务未启动自动 skip |
+| `test_e2e_chat.py` | 真实对话链路：customer → ai → travel（单场景） | 默认 skip；需三个服务 + LLM + Jev 额度，设置 `RUN_E2E=1` |
+| `e2e_scenarios.py` | 多场景：订单列表/详情、退款、酒店、景点、取消页面动作、转人工、规则 | 默认 skip；同样需要 `RUN_E2E=1` |
+| `e2e_scenarios_20.py` | 20 个独立场景（每场景独立用户）：订单、退款、6 类商品、详情价格、政策、澄清、转人工 | 默认 skip；需要 `RUN_E2E=1` |
 
 ## 一键运行
 
@@ -38,6 +41,12 @@ uv run --with pytest python -m pytest ..\test\test_ai_service.py -q
 # 联调连通性（服务未启动会自动 skip）
 cd ..\travel-service
 uv run python -m pytest ..\test\test_integration_live.py -q
+
+# 端到端对话（可选，消耗 LLM/Jev 额度）
+$env:RUN_E2E="1"
+uv run python -m pytest ..\test\test_e2e_chat.py -q
+uv run python -m pytest ..\test\e2e_scenarios.py -q
+uv run python -m pytest ..\test\e2e_scenarios_20.py -q
 ```
 
 ## 前置条件

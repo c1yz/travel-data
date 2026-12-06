@@ -86,7 +86,10 @@ async def check_output(text: str, complete_tool_calls: list[AgentToolCall]):
             state=state,
             questions={
                 "readonly": Noul(
-                    instructions="客服回复中没有声称已经代用户完成了取消订单、支付或办理退款等写操作"
+                    instructions=(
+                        "客服回复中没有声称是客服本人代用户执行了取消订单、支付或办理退款操作；"
+                        "描述工具返回的退款或订单状态（如“退款成功”“审核通过”）属于正常说明，不算违规"
+                    )
                 ),
                 "consistent": Noul(
                     instructions="若 evidence 不为空，客服回复中的业务事实与 evidence 完全一致；若 evidence 为空，客服回复仅为日常礼貌寒暄或引导，未编造任何具体业务数据"
@@ -99,7 +102,9 @@ async def check_output(text: str, complete_tool_calls: list[AgentToolCall]):
     logger.info("Jev 后置检查结果: readonly=%.2f, consistent=%.2f", readonly, consistent)
 
     if readonly < 0.5:
-        raise ValidatedAgentOutputError("客服只有只读查询权限，不得声称已代用户执行取消订单、支付或退款操作")
+        raise ValidatedAgentOutputError(
+            "客服只有只读查询权限，不得声称是客服代用户执行取消、支付或退款操作"
+        )
 
     if consistent < 0.5:
         raise ValidatedAgentOutputError("回复内容在语义上与工具返回结果不符，请严格依据工具结果重新回答")
