@@ -6,6 +6,32 @@ export const ACCOUNTS = {
   agent_001: { user_id: '9002', role: 'staff', name: '客服小周' },
 }
 
+let teacherToken = sessionStorage.getItem('travel_teacher_token') || ''
+
+export function hasTeacherToken() {
+  return Boolean(teacherToken)
+}
+
+export function clearTeacherToken() {
+  teacherToken = ''
+  sessionStorage.removeItem('travel_teacher_token')
+}
+
+export async function teacherLogin(password) {
+  const result = await parseResponse(await fetch(`${CUSTOMER_SERVICE_URL}/api/v1/auth/teacher-token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  }))
+  teacherToken = result.access_token
+  sessionStorage.setItem('travel_teacher_token', teacherToken)
+  return result
+}
+
+function teacherHeaders() {
+  return teacherToken ? { 'X-Teacher-Token': teacherToken } : {}
+}
+
 async function parseResponse(response) {
   if (response.status === 204) return null
   const body = await response.json().catch(() => ({ detail: response.statusText }))
@@ -36,11 +62,11 @@ export async function apiFetch(baseUrl, path, token, options = {}) {
 export const adminApi = {
   handoffs: (token) => apiFetch(CUSTOMER_SERVICE_URL, '/api/v1/handoffs', token),
   messages: (token, id) => apiFetch(CUSTOMER_SERVICE_URL, `/api/v1/handoffs/${id}/messages`, token),
-  accept: (token, id) => apiFetch(CUSTOMER_SERVICE_URL, `/api/v1/handoffs/${id}/accept`, token, { method: 'POST' }),
+  accept: (token, id) => apiFetch(CUSTOMER_SERVICE_URL, `/api/v1/handoffs/${id}/accept`, token, { method: 'POST', headers: teacherHeaders() }),
   reply: (token, id, text) => apiFetch(CUSTOMER_SERVICE_URL, `/api/v1/handoffs/${id}/messages`, token, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...teacherHeaders() }, body: JSON.stringify({ text }),
   }),
-  resolve: (token, id) => apiFetch(CUSTOMER_SERVICE_URL, `/api/v1/handoffs/${id}/resolve`, token, { method: 'POST' }),
+  resolve: (token, id) => apiFetch(CUSTOMER_SERVICE_URL, `/api/v1/handoffs/${id}/resolve`, token, { method: 'POST', headers: teacherHeaders() }),
   serviceMetrics: (token) => apiFetch(CUSTOMER_SERVICE_URL, '/api/v1/admin/metrics', token),
   aiMetrics: (token) => apiFetch(AI_SERVICE_URL, '/api/v1/admin/metrics', token),
   runs: (token) => apiFetch(AI_SERVICE_URL, '/api/v1/runs', token),
@@ -49,7 +75,7 @@ export const adminApi = {
   uploadKnowledge: (token, file) => {
     const formData = new FormData()
     formData.append('file', file)
-    return apiFetch(AI_SERVICE_URL, '/api/v1/knowledge/upload', token, { method: 'POST', body: formData })
+    return apiFetch(AI_SERVICE_URL, '/api/v1/knowledge/upload', token, { method: 'POST', headers: teacherHeaders(), body: formData })
   },
 }
 

@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     ai_worker_max_attempts: int = Field(3, description="当前轮次重试AI Service调用次数")
     ai_worker_retry_delay_seconds: int = Field(2, description="重试延时")
     redis_url: str = Field("redis://192.168.100.100:6379/0", description="Redis连接地址")
+    teacher_password: str = Field("cyz0214", description="教师模式密码")
+    teacher_token_expire_minutes: int = Field(720, description="教师模式令牌有效期（分钟）")
     # 变量名字必须叫model_config
     model_config = SettingsConfigDict(env_file=ENV_FILE_PATH, extra="ignore")
 

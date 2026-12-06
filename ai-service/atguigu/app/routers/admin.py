@@ -2,7 +2,7 @@ from typing import Any
 
 from fastapi import APIRouter, UploadFile
 
-from atguigu.app.dependencies import AdminDep, AdminServiceDep
+from atguigu.app.dependencies import AdminDep, AdminServiceDep, TeacherDep
 
 router = APIRouter(prefix="/api/v1", tags=["管理员端对应的路由"])
 
@@ -10,6 +10,7 @@ router = APIRouter(prefix="/api/v1", tags=["管理员端对应的路由"])
 @router.post("/knowledge/upload")
 async def upload_knowledge_endpoint(
     _: AdminDep,
+    __: TeacherDep,
     file: UploadFile,
     service: AdminServiceDep
 ) -> dict[str, Any]:

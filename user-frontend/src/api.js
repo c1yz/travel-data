@@ -14,9 +14,37 @@ async function parseResponse(response) {
   const body = await response.json().catch(() => ({ detail: response.statusText }))
   if (!response.ok) {
     const detail = typeof body.detail === 'string' ? body.detail : body.detail?.message
-    throw new Error(detail || body.message || response.statusText)
+    const error = new Error(detail || body.message || response.statusText)
+    error.status = response.status
+    throw error
   }
   return body
+}
+
+let teacherToken = sessionStorage.getItem('travel_teacher_token') || ''
+
+export function hasTeacherToken() {
+  return Boolean(teacherToken)
+}
+
+export function clearTeacherToken() {
+  teacherToken = ''
+  sessionStorage.removeItem('travel_teacher_token')
+}
+
+export async function teacherLogin(password) {
+  const result = await parseResponse(await fetch(`${CUSTOMER_SERVICE_URL}/api/v1/auth/teacher-token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  }))
+  teacherToken = result.access_token
+  sessionStorage.setItem('travel_teacher_token', teacherToken)
+  return result
+}
+
+function teacherHeaders() {
+  return teacherToken ? { 'X-Teacher-Token': teacherToken } : {}
 }
 
 export async function login(userId) {
@@ -36,7 +64,7 @@ export const customerApi = {
   history: (token) => apiFetch(CUSTOMER_SERVICE_URL, '/api/v1/chat/history', token),
   send: (token, payload) => apiFetch(CUSTOMER_SERVICE_URL, '/api/v1/chat/messages', token, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...teacherHeaders() },
     body: JSON.stringify(payload),
   }),
 }

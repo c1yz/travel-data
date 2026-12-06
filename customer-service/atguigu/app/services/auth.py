@@ -1,6 +1,8 @@
 """
 职责：负责处理认证信息
 """
+from datetime import UTC, datetime, timedelta
+
 import jwt
 from fastapi import HTTPException, status
 
@@ -59,5 +61,35 @@ def encode_access_token(user_id: str, role: str = "user") -> str:
     access_token = jwt.encode(payload, key=get_settings().jwt_secret, algorithm=get_settings().jwt_algorithm)
 
     return access_token
+
+
+def encode_teacher_token() -> str:
+    """签发教师模式令牌，只用于解锁聊天与工单写操作。"""
+    payload = {
+        "role": "teacher",
+        "scope": "teacher",
+        "exp": datetime.now(tz=UTC) + timedelta(minutes=get_settings().teacher_token_expire_minutes),
+    }
+    return jwt.encode(payload, key=get_settings().jwt_secret, algorithm=get_settings().jwt_algorithm)
+
+
+def verify_teacher_token(teacher_token: str | None) -> None:
+    if not teacher_token:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="需要教师模式授权")
+
+    try:
+        payload = jwt.decode(
+            teacher_token,
+            key=get_settings().jwt_secret,
+            algorithms=[get_settings().jwt_algorithm],
+        )
+    except jwt.PyJWTError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="教师模式已失效，请重新登录",
+        ) from exc
+
+    if payload.get("scope") != "teacher":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="需要教师模式授权")
 
 
