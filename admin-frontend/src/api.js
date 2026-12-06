@@ -1,6 +1,10 @@
 export const CUSTOMER_SERVICE_URL = import.meta.env.VITE_CUSTOMER_SERVICE_URL || 'http://127.0.0.1:8000'
-export const ECOMMERCE_SERVICE_URL = import.meta.env.VITE_ECOMMERCE_SERVICE_URL || 'http://127.0.0.1:8001'
 export const AI_SERVICE_URL = import.meta.env.VITE_AI_SERVICE_URL || 'http://127.0.0.1:8002'
+
+export const ACCOUNTS = {
+  admin_001: { user_id: '9001', role: 'admin', name: '系统管理员' },
+  agent_001: { user_id: '9002', role: 'staff', name: '客服小周' },
+}
 
 async function parseResponse(response) {
   if (response.status === 204) return null
@@ -13,12 +17,12 @@ async function parseResponse(response) {
   return body
 }
 
-export async function login(userId) {
-  const role = userId.startsWith('admin_') ? 'admin' : 'staff'
-  return parseResponse(await fetch(`${ECOMMERCE_SERVICE_URL}/api/v1/auth/demo-token`, {
+export async function login(account) {
+  const profile = ACCOUNTS[account] || ACCOUNTS.admin_001
+  return parseResponse(await fetch(`${CUSTOMER_SERVICE_URL}/api/v1/auth/dev-token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ user_id: userId, role }),
+    body: JSON.stringify({ user_id: profile.user_id, role: profile.role }),
   }))
 }
 
@@ -38,7 +42,6 @@ export const adminApi = {
   }),
   resolve: (token, id) => apiFetch(CUSTOMER_SERVICE_URL, `/api/v1/handoffs/${id}/resolve`, token, { method: 'POST' }),
   serviceMetrics: (token) => apiFetch(CUSTOMER_SERVICE_URL, '/api/v1/admin/metrics', token),
-  commerceSummary: (token) => apiFetch(ECOMMERCE_SERVICE_URL, '/api/v1/admin/summary', token),
   aiMetrics: (token) => apiFetch(AI_SERVICE_URL, '/api/v1/admin/metrics', token),
   runs: (token) => apiFetch(AI_SERVICE_URL, '/api/v1/runs', token),
   run: (token, id) => apiFetch(AI_SERVICE_URL, `/api/v1/runs/${id}`, token),

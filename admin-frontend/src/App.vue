@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { adminApi, createRealtimeConnection, login } from './api'
+import { ACCOUNTS, adminApi, createRealtimeConnection, login } from './api'
 
 const section = ref('handoffs')
 const account = ref(localStorage.getItem('staff_id') || 'admin_001')
@@ -21,7 +21,7 @@ const selectedRun = ref(null)
 const knowledgeChunks = ref([])
 const pdfFile = ref(null)
 const uploading = ref(false)
-const metrics = reactive({ service: {}, commerce: {}, ai: {} })
+const metrics = reactive({ service: {}, ai: {} })
 let realtime
 
 const isAdmin = computed(() => account.value.startsWith('admin_'))
@@ -49,10 +49,11 @@ async function authenticate() {
   section.value = isAdmin.value ? 'observability' : 'handoffs'
   localStorage.setItem('staff_id', account.value)
   await execute(async () => {
+    const profile = ACCOUNTS[account.value] || ACCOUNTS.admin_001
     const result = await login(account.value)
     session.token = result.access_token
-    session.principal = result.principal
-    session.name = result.display_name
+    session.principal = { user_id: result.user_id, role: result.role }
+    session.name = profile.name
     realtime?.close()
     realtime = null
     if (!isAdmin.value) {
@@ -181,9 +182,6 @@ async function loadObservability() {
       adminApi.serviceMetrics(session.token)
         .then((value) => { metrics.service = value })
         .catch(() => { metrics.service = {} }),
-      adminApi.commerceSummary(session.token)
-        .then((value) => { metrics.commerce = value })
-        .catch(() => { metrics.commerce = {} }),
       adminApi.aiMetrics(session.token)
         .then((value) => { metrics.ai = value })
         .catch(() => { metrics.ai = {} }),
@@ -285,7 +283,7 @@ onBeforeUnmount(() => {
       </section>
 
       <section v-else class="observability-layout">
-        <div v-if="isAdmin" class="metrics"><article><span>AI Runs</span><strong>{{ metrics.ai.agent_runs || 0 }}</strong><small>平均 {{ metrics.ai.average_latency_ms || 0 }} ms</small></article><article><span>Token 用量</span><strong>{{ (metrics.ai.input_tokens || 0) + (metrics.ai.output_tokens || 0) }}</strong><small>输入 {{ metrics.ai.input_tokens || 0 }} · 输出 {{ metrics.ai.output_tokens || 0 }}</small></article><article><span>会话</span><strong>{{ metrics.service.conversations || 0 }}</strong><small>{{ metrics.service.queued || 0 }} 个排队</small></article><article><span>人工介入</span><strong>{{ metrics.service.handoffs || 0 }}</strong><small>{{ metrics.service.human || 0 }} 个进行中</small></article><article><span>售后单</span><strong>{{ metrics.commerce.after_sales || 0 }}</strong><small>{{ metrics.commerce.orders || 0 }} 笔订单</small></article></div>
+        <div v-if="isAdmin" class="metrics"><article><span>AI Runs</span><strong>{{ metrics.ai.agent_runs || 0 }}</strong><small>平均 {{ metrics.ai.average_latency_ms || 0 }} ms</small></article><article><span>Token 用量</span><strong>{{ (metrics.ai.input_tokens || 0) + (metrics.ai.output_tokens || 0) }}</strong><small>输入 {{ metrics.ai.input_tokens || 0 }} · 输出 {{ metrics.ai.output_tokens || 0 }}</small></article><article><span>会话</span><strong>{{ metrics.service.conversations || 0 }}</strong><small>{{ metrics.service.queued || 0 }} 个排队</small></article><article><span>人工介入</span><strong>{{ metrics.service.handoffs || 0 }}</strong><small>{{ metrics.service.human || 0 }} 个进行中</small></article></div>
         <div class="audit-grid">
           <div class="panel runs"><div class="panel-title"><h2>最近运行</h2><span>{{ runs.length }}</span></div><button v-for="run in runs" :key="run.id" class="run-row" @click="inspectRun(run)"><span><strong>{{ run.id }}</strong><small>{{ run.conversation_id }} · {{ run.model_name }}</small></span><span :class="['state', run.state.toLowerCase()]">{{ run.state }}</span><b>{{ run.latency_ms || 0 }} ms</b></button></div>
           <div class="panel inspection"><template v-if="selectedRun"><div class="panel-title"><h2>Run 详情</h2><span>{{ selectedRun.run.state }}</span></div><dl><dt>Prompt</dt><dd>{{ selectedRun.run.prompt_version }}</dd><dt>Tokens</dt><dd>输入 {{ selectedRun.run.input_tokens || 0 }} · 输出 {{ selectedRun.run.output_tokens || 0 }}</dd><dt>Outcome</dt><dd><pre>{{ JSON.stringify(selectedRun.run.outcome, null, 2) }}</pre></dd></dl><h3>工具调用</h3><article v-for="call in selectedRun.tool_calls" :key="call.tool_call_id" class="tool-call"><strong>{{ call.tool_name }}</strong><small>{{ call.latency_ms }} ms</small><pre>{{ JSON.stringify(call.arguments, null, 2) }}</pre></article></template><div v-else class="empty large"><strong>选择一次 Run</strong><span>查看最终结果与只读工具调用审计</span></div></div>

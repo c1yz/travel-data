@@ -1,7 +1,16 @@
 export const CUSTOMER_SERVICE_URL = import.meta.env.VITE_CUSTOMER_SERVICE_URL || 'http://127.0.0.1:8000'
-export const ECOMMERCE_SERVICE_URL = import.meta.env.VITE_ECOMMERCE_SERVICE_URL || 'http://127.0.0.1:8001'
+export const TRAVEL_SERVICE_URL = import.meta.env.VITE_TRAVEL_SERVICE_URL || 'http://127.0.0.1:8010/compat/api/v1'
+
+export const DEMO_USERS = [
+  { id: '48', name: '蒋涛妍' },
+  { id: '29', name: '陈安言' },
+  { id: '31', name: '杨睿欣' },
+  { id: '32', name: '郑霖昕' },
+  { id: '24', name: '姜晨宸' },
+]
 
 async function parseResponse(response) {
+  if (response.status === 204) return null
   const body = await response.json().catch(() => ({ detail: response.statusText }))
   if (!response.ok) {
     const detail = typeof body.detail === 'string' ? body.detail : body.detail?.message
@@ -11,15 +20,11 @@ async function parseResponse(response) {
 }
 
 export async function login(userId) {
-  return parseResponse(await fetch(`${ECOMMERCE_SERVICE_URL}/api/v1/auth/demo-token`, {
+  return parseResponse(await fetch(`${CUSTOMER_SERVICE_URL}/api/v1/auth/dev-token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user_id: userId, role: 'user' }),
   }))
-}
-
-export async function listDemoUsers() {
-  return parseResponse(await fetch(`${ECOMMERCE_SERVICE_URL}/api/v1/demo/users`))
 }
 
 export async function apiFetch(baseUrl, path, token, options = {}) {
@@ -36,30 +41,16 @@ export const customerApi = {
   }),
 }
 
-export const commerceApi = {
-  orders: (token) => apiFetch(ECOMMERCE_SERVICE_URL, '/api/v1/orders', token),
-  products: (token) => apiFetch(ECOMMERCE_SERVICE_URL, '/api/v1/products', token),
-  order: (token, id) => apiFetch(ECOMMERCE_SERVICE_URL, `/api/v1/orders/${encodeURIComponent(id)}`, token),
-  logistics: (token, id) => apiFetch(ECOMMERCE_SERVICE_URL, `/api/v1/orders/${encodeURIComponent(id)}/logistics`, token),
-  afterSales: (token, orderId = '') => apiFetch(
-    ECOMMERCE_SERVICE_URL,
-    `/api/v1/after-sales${orderId ? `?order_id=${encodeURIComponent(orderId)}` : ''}`,
-    token,
-  ),
-  cancel: (token, id) => apiFetch(ECOMMERCE_SERVICE_URL, `/api/v1/orders/${encodeURIComponent(id)}/cancel`, token, {
+export const travelApi = {
+  me: (token) => apiFetch(TRAVEL_SERVICE_URL, '/me', token),
+  orders: (token) => apiFetch(TRAVEL_SERVICE_URL, '/orders', token),
+  order: (token, orderId) => apiFetch(TRAVEL_SERVICE_URL, `/orders/${encodeURIComponent(orderId)}`, token),
+  cancel: (token, orderId) => apiFetch(TRAVEL_SERVICE_URL, `/orders/${encodeURIComponent(orderId)}/cancel`, token, {
     method: 'POST',
-    headers: { 'Idempotency-Key': newId('cancel') },
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cancelReason: '用户取消' }),
   }),
-  updateAddress: (token, id, address) => apiFetch(ECOMMERCE_SERVICE_URL, `/api/v1/orders/${encodeURIComponent(id)}/address`, token, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': newId('address') },
-    body: JSON.stringify({ address }),
-  }),
-  createAfterSale: (token, id, payload) => apiFetch(ECOMMERCE_SERVICE_URL, `/api/v1/orders/${encodeURIComponent(id)}/after-sales`, token, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': newId('after_sale') },
-    body: JSON.stringify(payload),
-  }),
+  refundRecords: (token, orderId) => apiFetch(TRAVEL_SERVICE_URL, `/orders/${encodeURIComponent(orderId)}/refund-records`, token),
 }
 
 export function createRealtimeConnection(token, callbacks = {}) {

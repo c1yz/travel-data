@@ -2,49 +2,75 @@
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { commerceApi, createRealtimeConnection, customerApi, listDemoUsers, login, newId } from './api'
+import { createRealtimeConnection, customerApi, DEMO_USERS, login, newId, travelApi } from './api'
 
 marked.setOptions({ gfm: true, breaks: true })
 
-const mallProductIds = new Set(['PRODUCT_001', 'PRODUCT_002', 'PRODUCT_003', 'PRODUCT_004', 'PRODUCT_005'])
+const ORDER_STATUS_LABELS = {
+  pending_payment: '待支付',
+  paid: '已支付',
+  in_progress: '进行中',
+  finished: '已结束',
+  cancelled: '已取消',
+}
+
+const ORDER_TYPE_LABELS = {
+  hotel_room: '酒店房型',
+  scenic_ticket: '景点票种',
+  flight_cabin: '航班舱位',
+  train_seat: '火车席位',
+  bus_seat: '汽车席位',
+  transfer_service: '接送服务',
+}
+
+const REFUND_STATUS_LABELS = {
+  pending: '待处理',
+  approved: '审核通过',
+  rejected: '审核驳回',
+  success: '退款完成',
+}
+
+const PRESET_ENTRIES = [
+  { key: 'hotel', tag: 'HOTEL', title: '酒店', description: '按城市和入住日期查找酒店与房型', question: '上海明天有哪些酒店？' },
+  { key: 'scenic', tag: 'SCENIC', title: '景点', description: '查询景点门票、票种与价格', question: '长沙明天有什么景点？' },
+  { key: 'flight', tag: 'FLIGHT', title: '机票', description: '查询两地之间指定日期的航班', question: '明天从北京到上海的机票有哪些？' },
+  { key: 'train', tag: 'TRAIN', title: '火车票', description: '查询车次、席别与余票', question: '明天从西安到成都的火车票有哪些？' },
+  { key: 'bus', tag: 'BUS', title: '汽车票', description: '查询城际班次与票价', question: '明天从北京到天津的汽车票有哪些？' },
+  { key: 'transfer', tag: 'TRANSFER', title: '接送', description: '查询机场/车站接送服务', question: '北京明天有哪些接送服务？' },
+]
+
 const session = reactive({ token: localStorage.getItem('customer_token') || '', user: null })
-const demoUsers = ref([])
-const selectedUser = ref(localStorage.getItem('customer_id') || 'user_001')
+const storedUserId = localStorage.getItem('customer_id')
+const selectedUser = ref(DEMO_USERS.some((user) => user.id === storedUserId) ? storedUserId : DEMO_USERS[0].id)
 const route = ref(`${location.pathname}${location.search}`)
 const loading = ref(false)
 const error = ref('')
 const notice = ref('')
 const orders = ref([])
-const products = ref([])
 const order = ref(null)
-const logistics = ref(null)
-const afterSales = ref([])
+const refundRecords = ref([])
 const messages = ref([])
 const historyMessages = ref([])
 const expandedConversationIds = ref(new Set())
 const conversationId = ref(null)
-const conversationMode = ref('BOT')
+const conversationMode = ref('AI')
 const draft = ref('')
 const chatState = ref('closed')
 const aiProcessingState = ref('idle')
 const aiProcessingMessage = ref('')
 const choiceSending = ref(false)
 const pendingConsult = ref(null)
+const pendingPreset = ref(null)
 const messageList = ref(null)
-const afterSalesPanel = ref(null)
-const form = reactive({ address: '', kind: 'refund', reason: '' })
 let realtime
 
 const path = computed(() => route.value.split('?')[0])
-const query = computed(() => new URLSearchParams(route.value.split('?')[1] || ''))
-const orderMatch = computed(() => path.value.match(/^\/me\/orders\/([^/]+)(?:\/(cancel|address|after-sale))?$/))
+const orderMatch = computed(() => path.value.match(/^\/me\/orders\/([^/]+)(?:\/(cancel))?$/))
 const orderId = computed(() => orderMatch.value?.[1] || '')
 const operation = computed(() => orderMatch.value?.[2] || '')
-const selectedProfile = computed(() => demoUsers.value.find((user) => user.id === selectedUser.value))
-const canCancel = computed(() => ['paid', 'pending_shipment'].includes(order.value?.status))
-const canEditAddress = computed(() => ['paid', 'pending_shipment'].includes(order.value?.status))
-const canApplyAfterSale = computed(() => !['cancelled', 'refunded'].includes(order.value?.status))
 const serviceLabel = computed(() => conversationModeLabel(conversationMode.value))
+const membershipLabel = computed(() => ({ normal: '普通会员', vip: 'VIP 会员' }[session.user?.statusCode] || '普通会员'))
+const canCancel = computed(() => order.value?.statusCode === 'pending_payment')
 const historyGroups = computed(() => {
   const groups = new Map()
   for (const message of historyMessages.value) {
@@ -65,13 +91,12 @@ const historyGroups = computed(() => {
     .reverse()
 })
 const pageTitle = computed(() => {
-  if (path.value === '/mall') return '商城'
+  if (path.value === '/mall') return '旅行服务'
   if (path.value === '/chat' || path.value === '/') return '智能客服'
   if (path.value === '/history') return '历史会话'
+  if (path.value === '/me/orders') return '我的订单'
   if (path.value === '/me') return '我的'
   if (operation.value === 'cancel') return '取消订单'
-  if (operation.value === 'address') return '修改收货地址'
-  if (operation.value === 'after-sale') return '申请售后'
   return '订单详情'
 })
 
@@ -84,11 +109,32 @@ function navigate(to, { keepNotice = false } = {}) {
 function conversationModeLabel(mode) {
   return {
     AI: 'AI 客服',
-    BOT: 'AI 客服',
     QUEUED: '等待人工',
     HUMAN: '人工服务中',
     CLOSED: '已结束',
   }[mode] || mode
+}
+
+function orderStatusLabel(code) {
+  return ORDER_STATUS_LABELS[code] || code
+}
+
+function orderTypeLabel(code) {
+  return ORDER_TYPE_LABELS[code] || code
+}
+
+function refundStatusLabel(code) {
+  return REFUND_STATUS_LABELS[code] || code
+}
+
+function formatDate(value) {
+  if (!value) return ''
+  return new Date(String(value).replace(' ', 'T')).toLocaleDateString()
+}
+
+function formatDateTime(value) {
+  if (!value) return ''
+  return new Date(String(value).replace(' ', 'T')).toLocaleString()
 }
 
 function unwrap(result) {
@@ -96,9 +142,8 @@ function unwrap(result) {
   return result.data
 }
 
-function unwrapAfterSales(result) {
-  if (result.code === 'AFTER_SALE_NOT_FOUND') return []
-  return unwrap(result)
+function unwrapList(result) {
+  return unwrap(result).list || []
 }
 
 function messageText(message) {
@@ -106,7 +151,6 @@ function messageText(message) {
   if (content.text) return content.text
   if (Array.isArray(content.blocks)) return content.blocks.map((block) => block.content).join('\n\n')
   if (content.object_type === 'order') return `已发送订单 ${content.object_id}`
-  if (content.object_type === 'product') return `已发送商品 ${content.object_id}`
   return '暂不支持的消息'
 }
 
@@ -160,7 +204,7 @@ async function establishSession() {
   try {
     const result = await login(selectedUser.value)
     session.token = result.access_token
-    session.user = result
+    session.user = unwrap(await travelApi.me(session.token))
     localStorage.setItem('customer_token', session.token)
     localStorage.setItem('customer_id', selectedUser.value)
     realtime?.close()
@@ -193,7 +237,7 @@ async function loadHistory() {
 async function loadChat() {
   const [historyResult, orderResult] = await Promise.allSettled([
     loadHistory(),
-    commerceApi.orders(session.token),
+    travelApi.orders(session.token),
   ])
 
   const failures = []
@@ -203,7 +247,7 @@ async function loadChat() {
 
   if (orderResult.status === 'fulfilled') {
     try {
-      orders.value = unwrap(orderResult.value)
+      orders.value = unwrapList(orderResult.value)
     } catch (cause) {
       failures.push(`订单加载失败：${cause.message}`)
     }
@@ -215,21 +259,12 @@ async function loadChat() {
 }
 
 async function loadOrder() {
-  const [orderResult, afterSaleResult] = await Promise.all([
-    commerceApi.order(session.token, orderId.value),
-    commerceApi.afterSales(session.token, orderId.value),
+  const [orderResult, refundResult] = await Promise.all([
+    travelApi.order(session.token, orderId.value),
+    travelApi.refundRecords(session.token, orderId.value),
   ])
   order.value = unwrap(orderResult)
-  afterSales.value = unwrapAfterSales(afterSaleResult)
-  form.address = order.value.address || ''
-  logistics.value = null
-  if (!operation.value) {
-    try { logistics.value = unwrap(await commerceApi.logistics(session.token, orderId.value)) } catch { /* no logistics yet */ }
-    if (query.value.get('section') === 'after-sales') {
-      await nextTick()
-      afterSalesPanel.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }
-  }
+  refundRecords.value = unwrapList(refundResult)
 }
 
 async function loadPage() {
@@ -238,11 +273,15 @@ async function loadPage() {
   loading.value = true
   try {
     if (path.value === '/mall') {
-      const catalog = unwrap(await commerceApi.products(session.token))
-      products.value = catalog.filter((product) => mallProductIds.has(product.id))
+      order.value = null
     }
     else if (path.value === '/' || path.value === '/chat') {
       await loadChat()
+      if (pendingPreset.value) {
+        const question = pendingPreset.value
+        pendingPreset.value = null
+        await sendPayload('text', { text: question })
+      }
       if (pendingConsult.value) {
         const { objectType, objectId } = pendingConsult.value
         pendingConsult.value = null
@@ -250,7 +289,7 @@ async function loadPage() {
       }
     }
     else if (path.value === '/history') await loadHistory()
-    else if (path.value === '/me') orders.value = unwrap(await commerceApi.orders(session.token))
+    else if (path.value === '/me' || path.value === '/me/orders') orders.value = unwrapList(await travelApi.orders(session.token))
     else if (orderId.value) await loadOrder()
     else navigate('/mall')
   } catch (cause) {
@@ -302,31 +341,14 @@ function consultObject(objectType, objectId) {
   navigate('/chat')
 }
 
-function productArt(productId) {
-  return {
-    PRODUCT_001: 'headphones',
-    PRODUCT_002: 'earbuds',
-    PRODUCT_003: 'watch',
-    PRODUCT_004: 'keyboard',
-    PRODUCT_005: 'mouse',
-  }[productId] || 'headphones'
+function consultPreset(question) {
+  pendingPreset.value = question
+  navigate('/chat')
 }
 
 async function submitCancel() {
-  if (!confirm(`确认取消订单 ${orderId.value}？此操作会立即生效。`)) return
-  await runWrite(async () => unwrap(await commerceApi.cancel(session.token, orderId.value)), '订单已取消', `/me/orders/${orderId.value}`)
-}
-
-async function submitAddress() {
-  await runWrite(async () => unwrap(await commerceApi.updateAddress(session.token, orderId.value, form.address)), '收货地址已更新', `/me/orders/${orderId.value}`)
-}
-
-async function submitAfterSale() {
-  await runWrite(
-    async () => unwrap(await commerceApi.createAfterSale(session.token, orderId.value, { kind: form.kind, reason: form.reason })),
-    '售后申请已提交',
-    `/me/orders/${orderId.value}?section=after-sales`,
-  )
+  if (!confirm(`确认取消订单 ${order.value?.orderNo || orderId.value}？此操作会立即生效。`)) return
+  await runWrite(async () => unwrap(await travelApi.cancel(session.token, orderId.value)), '订单已取消', `/me/orders/${orderId.value}`)
 }
 
 async function runWrite(action, successMessage, target) {
@@ -351,7 +373,7 @@ function messageChoices(message) {
   const choices = message.content?.choices
   if (!Array.isArray(choices)) return []
   return choices.filter((choice) => (
-    ['order', 'product'].includes(choice?.object_type)
+    choice?.object_type === 'order'
     && typeof choice?.object_id === 'string'
     && typeof choice?.label === 'string'
   ))
@@ -374,21 +396,8 @@ async function selectChoice(choice) {
   }
 }
 
-function afterSaleKind(kind) {
-  return { refund: '仅退款', return: '退货退款', exchange: '换货' }[kind] || kind
-}
-
-function afterSaleStatus(status) {
-  return { pending: '待处理', approved: '已通过', processing: '处理中', completed: '已完成', rejected: '未通过' }[status] || status
-}
-
-function logisticsStatus(status) {
-  return { pending: '待揽收', picked_up: '已揽收', in_transit: '运输中', delivered: '已签收', exception: '物流异常' }[status] || status
-}
-
 onMounted(async () => {
   window.addEventListener('popstate', () => { route.value = `${location.pathname}${location.search}` })
-  demoUsers.value = await listDemoUsers().catch(() => [])
   await establishSession()
 })
 onBeforeUnmount(() => realtime?.close())
@@ -398,16 +407,16 @@ watch(route, loadPage)
 <template>
   <div class="app-shell">
     <header class="topbar">
-      <button class="brand" @click="navigate('/mall')"><span>小满</span> 商城</button>
+      <button class="brand" @click="navigate('/mall')"><span>小满</span> 旅行</button>
       <nav aria-label="主导航">
-        <button :class="{ active: path === '/mall' }" :aria-current="path === '/mall' ? 'page' : undefined" @click="navigate('/mall')">商城</button>
+        <button :class="{ active: path === '/mall' }" :aria-current="path === '/mall' ? 'page' : undefined" @click="navigate('/mall')">服务</button>
         <button :class="{ active: path === '/chat' || path === '/' }" :aria-current="path === '/chat' || path === '/' ? 'page' : undefined" @click="navigate('/chat')">客服</button>
         <button :class="{ active: path === '/history' }" :aria-current="path === '/history' ? 'page' : undefined" @click="navigate('/history')">历史</button>
         <button :class="{ active: path.startsWith('/me') }" :aria-current="path.startsWith('/me') ? 'page' : undefined" @click="navigate('/me')">我的</button>
       </nav>
       <div class="account">
         <select v-model="selectedUser" aria-label="切换体验账号" @change="establishSession">
-          <option v-for="user in demoUsers" :key="user.id" :value="user.id">{{ user.name }}</option>
+          <option v-for="user in DEMO_USERS" :key="user.id" :value="user.id">{{ user.name }}</option>
         </select>
       </div>
     </header>
@@ -419,29 +428,23 @@ watch(route, loadPage)
       <template v-if="path === '/mall'">
         <section class="mall-hero">
           <div>
-            <p class="eyebrow">XIAOMAN SELECT</p>
-            <h1>挑一件，问清楚</h1>
-            <p>这里仅展示商品的必要信息。想了解规格、功能或适用场景，直接带着商品去问客服。</p>
+            <p class="eyebrow">TRAVEL SERVICE</p>
+            <h1>选一类服务，直接问</h1>
+            <p>酒店、景点、机票、火车票、汽车票、接送都支持在线咨询；告诉我城市和日期，我会查询库存与价格。</p>
           </div>
-          <span>{{ products.length }} 件精选</span>
+          <span>{{ PRESET_ENTRIES.length }} 类服务</span>
         </section>
-        <section class="mall-grid" aria-label="精选商品">
-          <article v-for="(item, index) in products" :key="item.id" class="mall-card">
-            <div class="mall-art" :data-index="String(index + 1).padStart(2, '0')">
-              <svg role="img" :aria-label="`${item.name} 商品插画`" viewBox="0 0 320 220">
-                <use :href="`/product-sprite.svg#${productArt(item.id)}`" />
-              </svg>
-            </div>
+        <section class="mall-grid" aria-label="旅行服务入口">
+          <article v-for="entry in PRESET_ENTRIES" :key="entry.key" class="mall-card">
             <div class="mall-card-body">
-              <p>{{ item.category }}</p>
-              <h2>{{ item.name }}</h2>
+              <p>{{ entry.tag }}</p>
+              <h2>{{ entry.title }}</h2>
+              <p class="entry-desc">{{ entry.description }}</p>
               <div class="mall-card-footer">
-                <strong>¥{{ item.price.toFixed(2) }}</strong>
-                <button @click="consultObject('product', item.id)">咨询商品 <span>→</span></button>
+                <button @click="consultPreset(entry.question)">咨询{{ entry.title }} <span>→</span></button>
               </div>
             </div>
           </article>
-          <div v-if="!products.length" class="empty-state"><h2>暂无商品</h2><p>精选商品正在准备中。</p></div>
         </section>
       </template>
 
@@ -458,9 +461,10 @@ watch(route, loadPage)
             <section ref="messageList" class="messages" aria-label="对话消息" aria-live="polite">
               <div v-if="!messages.length" class="empty-chat">
                 <strong>可以试试</strong>
-                <button @click="draft = '我的订单什么时候发货？'; sendMessage()">我的订单什么时候发货？</button>
+                <button @click="draft = '我有哪些订单？'; sendMessage()">我有哪些订单？</button>
                 <button @click="draft = '我想取消订单'; sendMessage()">我想取消订单</button>
-                <button @click="draft = '我想了解平台售后规则'; sendMessage()">我想了解平台售后规则</button>
+                <button @click="draft = '你们平台的退款规则是什么？'; sendMessage()">你们平台的退款规则是什么？</button>
+                <button @click="draft = '上海明天有哪些酒店？'; sendMessage()">上海明天有哪些酒店？</button>
               </div>
               <article v-for="(message, index) in messages" :key="index" :class="['message', message.role.toLowerCase()]">
                 <span class="avatar">{{ message.role === 'USER' ? '我' : message.role === 'HUMAN' ? '人' : 'AI' }}</span>
@@ -562,20 +566,20 @@ watch(route, loadPage)
         </section>
       </template>
 
-      <template v-else-if="path === '/me'">
+      <template v-else-if="path === '/me' || path === '/me/orders'">
         <section class="profile-card">
-          <div class="profile-avatar">{{ session.user?.display_name?.slice(0, 1) || '我' }}</div>
-          <div><p class="eyebrow">MEMBER CENTER</p><h1>{{ session.user?.display_name || '我的' }}</h1><p>{{ selectedProfile?.membership || '普通会员' }} · {{ selectedUser }}</p></div>
+          <div class="profile-avatar">{{ session.user?.nickname?.slice(0, 1) || '我' }}</div>
+          <div><p class="eyebrow">MEMBER CENTER</p><h1>{{ session.user?.nickname || '我的' }}</h1><p>{{ membershipLabel }} · {{ selectedUser }}</p></div>
         </section>
-        <header class="section-header"><div><h2>我的订单</h2><p>查看订单详情，并在具体订单内处理取消、地址与售后。</p></div><span>{{ orders.length }} 笔</span></header>
+        <header class="section-header"><div><h2>我的订单</h2><p>查看订单详情，并在具体订单内处理取消。</p></div><span>{{ orders.length }} 笔</span></header>
         <section class="card-list">
-          <article v-for="item in orders" :key="item.id" class="order-card">
-            <div class="order-meta"><span>{{ item.id }}</span><b>{{ item.status_label }}</b></div>
-            <h3>{{ item.items.map((entry) => entry.product_name).join('、') }}</h3>
-            <div class="order-footer"><span>{{ new Date(item.created_at).toLocaleDateString() }}</span><strong>¥{{ item.total_amount.toFixed(2) }}</strong></div>
+          <article v-for="item in orders" :key="item.orderId" class="order-card">
+            <div class="order-meta"><span>{{ item.orderNo }}</span><b>{{ orderStatusLabel(item.statusCode) }}</b></div>
+            <h3>{{ orderTypeLabel(item.orderTypeCode) }}</h3>
+            <div class="order-footer"><span>{{ formatDate(item.createdAt) }}</span><strong>¥{{ Number(item.payableAmount).toFixed(2) }}</strong></div>
             <div class="order-actions">
-              <button class="order-detail" @click="navigate(`/me/orders/${item.id}`)">订单详情</button>
-              <button class="consult-order" @click="consultObject('order', item.id)">咨询订单 <span>→</span></button>
+              <button class="order-detail" @click="navigate(`/me/orders/${item.orderId}`)">订单详情</button>
+              <button class="consult-order" @click="consultObject('order', String(item.orderId))">咨询订单 <span>→</span></button>
             </div>
           </article>
           <div v-if="!orders.length" class="empty-state"><h2>暂无订单</h2><p>当前账号还没有订单记录。</p></div>
@@ -583,21 +587,17 @@ watch(route, loadPage)
       </template>
 
       <template v-else-if="order">
-        <header class="page-header"><div><button class="back" @click="navigate(operation ? `/me/orders/${order.id}` : '/me')">← 返回</button><p class="eyebrow">{{ order.id }}</p><h1>{{ pageTitle }}</h1></div><span class="status-pill">{{ order.status_label }}</span></header>
+        <header class="page-header"><div><button class="back" @click="navigate(operation ? `/me/orders/${order.orderId}` : '/me')">← 返回</button><p class="eyebrow">{{ order.orderNo }}</p><h1>{{ pageTitle }}</h1></div><span class="status-pill">{{ orderStatusLabel(order.statusCode) }}</span></header>
 
         <section v-if="!operation" class="detail-grid">
-          <article class="panel wide"><h2>商品信息</h2><div v-for="item in order.items" :key="item.product_id" class="line-item"><span><strong>{{ item.product_name }}</strong><small>{{ item.product_id }} · ×{{ item.quantity }}</small></span><b>¥{{ (item.unit_price * item.quantity).toFixed(2) }}</b></div><div class="total"><span>实付款</span><strong>¥{{ order.total_amount.toFixed(2) }}</strong></div></article>
-          <article class="panel"><h2>收货地址</h2><p>{{ order.address }}</p><button v-if="canEditAddress" class="text-button" @click="navigate(`/me/orders/${order.id}/address`)">修改地址 →</button><small v-else>当前订单状态不可修改</small></article>
-          <article class="panel"><h2>物流信息</h2><template v-if="logistics"><strong>{{ logisticsStatus(logistics.status) }}</strong><p>{{ logistics.company }} · {{ logistics.tracking_number }}</p><small>{{ logistics.latest_event }}</small></template><p v-else>暂时没有物流信息</p></article>
-          <article ref="afterSalesPanel" class="panel wide after-sales-panel"><div class="panel-title"><h2>售后记录</h2><button v-if="canApplyAfterSale" @click="navigate(`/me/orders/${order.id}/after-sale`)">申请售后</button></div><div v-for="item in afterSales" :key="item.id" class="after-sale-row"><span class="status-pill">{{ afterSaleStatus(item.status) }}</span><div><strong>{{ afterSaleKind(item.kind) }}</strong><p>{{ item.reason }}</p><small>{{ item.id }} · {{ new Date(item.created_at).toLocaleString() }}</small></div></div><p v-if="!afterSales.length" class="muted">该订单暂无售后记录。</p></article>
-          <article class="panel actions wide"><h2>订单操作</h2><button v-if="canCancel" class="danger-outline" @click="navigate(`/me/orders/${order.id}/cancel`)">取消订单</button><span v-else class="muted">当前没有其他可用操作</span></article>
+          <article class="panel wide"><h2>订单明细</h2><div v-for="item in order.items" :key="item.orderItemId" class="line-item"><span><strong>{{ item.productName }}</strong><small>{{ orderTypeLabel(item.productTypeCode) }} · {{ item.travelerName || '未填写出行人' }} · {{ formatDateTime(item.travelTime) }}</small></span><b>¥{{ Number(item.saleAmount).toFixed(2) }}</b></div><div class="total"><span>实付款</span><strong>¥{{ Number(order.payableAmount).toFixed(2) }}</strong></div><div v-if="Number(order.refundedAmount) > 0" class="total"><span>已退款</span><strong>¥{{ Number(order.refundedAmount).toFixed(2) }}</strong></div></article>
+          <article class="panel wide"><h2>退款记录</h2><div v-for="record in refundRecords" :key="record.refundId" class="refund-row"><span class="status-pill">{{ refundStatusLabel(record.statusCode) }}</span><div><strong>¥{{ Number(record.amount).toFixed(2) }}</strong><p>{{ record.refundNo }}</p><small>{{ formatDateTime(record.processedAt || record.createdAt) }}</small></div></div><p v-if="!refundRecords.length" class="muted">该订单暂无退款记录。</p></article>
+          <article class="panel actions wide"><h2>订单操作</h2><button v-if="canCancel" class="danger-outline" @click="navigate(`/me/orders/${order.orderId}/cancel`)">取消订单</button><span v-else class="muted">当前没有其他可用操作</span></article>
         </section>
 
         <section v-else class="operation-layout">
-          <article class="panel order-summary"><span>{{ order.status_label }}</span><h2>{{ order.items.map((item) => item.product_name).join('、') }}</h2><p>订单 {{ order.id }} · ¥{{ order.total_amount.toFixed(2) }}</p></article>
-          <article v-if="operation === 'cancel'" class="panel operation-panel"><h2>确认取消</h2><p>{{ canCancel ? '提交前已重新读取订单状态。取消成功后不可恢复。' : '订单当前状态不能直接取消。' }}</p><button class="danger" :disabled="loading || !canCancel" @click="submitCancel">确认取消订单</button></article>
-          <form v-else-if="operation === 'address'" class="panel operation-panel" @submit.prevent="canEditAddress && submitAddress()"><h2>新的收货地址</h2><p v-if="!canEditAddress">订单当前状态不能修改收货地址。</p><label>详细地址<textarea v-model="form.address" rows="4" minlength="5" maxlength="300" required :disabled="!canEditAddress" /></label><button :disabled="loading || !canEditAddress">保存地址</button></form>
-          <form v-else class="panel operation-panel" @submit.prevent="canApplyAfterSale && submitAfterSale()"><h2>售后信息</h2><p v-if="!canApplyAfterSale">该订单当前不能发起售后申请。</p><label>售后类型<select v-model="form.kind" :disabled="!canApplyAfterSale"><option value="refund">仅退款</option><option value="return">退货退款</option><option value="exchange">换货</option></select></label><label>问题描述<textarea v-model="form.reason" rows="5" minlength="2" maxlength="300" placeholder="请说明实际情况" required :disabled="!canApplyAfterSale" /></label><button :disabled="loading || !canApplyAfterSale">提交售后申请</button></form>
+          <article class="panel order-summary"><span>{{ orderStatusLabel(order.statusCode) }}</span><h2>{{ orderTypeLabel(order.orderTypeCode) }}</h2><p>订单 {{ order.orderNo }} · ¥{{ Number(order.payableAmount).toFixed(2) }}</p></article>
+          <article class="panel operation-panel"><h2>确认取消</h2><p>{{ canCancel ? '提交前已重新读取订单状态。取消成功后不可恢复。' : '订单当前状态不能取消。' }}</p><button class="danger" :disabled="loading || !canCancel" @click="submitCancel">确认取消订单</button></article>
         </section>
       </template>
     </main>
