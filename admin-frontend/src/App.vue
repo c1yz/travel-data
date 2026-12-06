@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { ACCOUNTS, adminApi, createRealtimeConnection, login } from './api'
+import { ACCOUNTS, adminApi, clearTeacherToken, createRealtimeConnection, hasTeacherToken, login, teacherLogin } from './api'
 
 const section = ref('handoffs')
 const account = ref(localStorage.getItem('staff_id') || 'admin_001')
@@ -22,12 +22,11 @@ const knowledgeChunks = ref([])
 const pdfFile = ref(null)
 const uploading = ref(false)
 const metrics = reactive({ service: {}, ai: {} })
-const teacherMode = ref(sessionStorage.getItem('travel_teacher_mode') === '1')
+const teacherMode = ref(sessionStorage.getItem('travel_teacher_mode') === '1' && hasTeacherToken())
 const teacherDialogOpen = ref(false)
 const teacherPassword = ref('')
 const teacherError = ref('')
 const teacherInput = ref(null)
-const TEACHER_CODE = atob('Y3l6MDIxNA==')
 let pendingAction = null
 let realtime
 
@@ -118,6 +117,7 @@ async function submitKnowledgeUpload() {
     pdfFile.value = null
     await loadKnowledge()
   } catch (cause) {
+    if (handleTeacherError(cause, () => submitKnowledgeUpload())) return
     error.value = cause.message
   } finally {
     uploading.value = false
@@ -149,6 +149,7 @@ async function acceptHandoff() {
     await adminApi.accept(session.token, selectedHandoff.value.id)
     await loadHandoffs()
   } catch (cause) {
+    if (handleTeacherError(cause, () => acceptHandoff())) return
     if (cause.status === 409) {
       const handoffId = selectedHandoff.value?.id
       await loadHandoffs()
@@ -171,12 +172,15 @@ async function sendReply() {
   }
   const text = reply.value.trim()
   if (!text) return
-  await execute(async () => {
+  try {
     await adminApi.reply(session.token, selectedHandoff.value.id, text)
     reply.value = ''
     conversation.value.messages.push({ role: 'HUMAN', content: { text } })
     scrollToBottom()
-  })
+  } catch (cause) {
+    if (handleTeacherError(cause, () => sendReply())) return
+    error.value = cause.message
+  }
 }
 
 async function resolveHandoff() {
@@ -185,13 +189,16 @@ async function resolveHandoff() {
     return
   }
   if (!confirm('确认结束人工服务并交还 AI 客服？')) return
-  await execute(async () => {
+  try {
     await adminApi.resolve(session.token, selectedHandoff.value.id)
     selectedHandoff.value = null
     conversation.value = null
     notice.value = '人工服务已结束'
     await loadHandoffs()
-  })
+  } catch (cause) {
+    if (handleTeacherError(cause, () => resolveHandoff())) return
+    error.value = cause.message
+  }
 }
 
 async function loadObservability() {
@@ -240,21 +247,33 @@ function closeTeacherDialog() {
 function exitTeacherMode() {
   teacherMode.value = false
   sessionStorage.removeItem('travel_teacher_mode')
+  clearTeacherToken()
 }
 
-function submitTeacher() {
-  if (teacherPassword.value !== TEACHER_CODE) {
-    teacherError.value = '教师密码不正确'
+async function submitTeacher() {
+  teacherError.value = ''
+  try {
+    await teacherLogin(teacherPassword.value)
+  } catch (cause) {
+    teacherError.value = cause.status === 403 ? '教师密码不正确' : cause.message
     return
   }
   teacherMode.value = true
   sessionStorage.setItem('travel_teacher_mode', '1')
   teacherDialogOpen.value = false
   teacherPassword.value = ''
-  teacherError.value = ''
   const action = pendingAction
   pendingAction = null
   if (action) action()
+}
+
+function handleTeacherError(cause, retry) {
+  if (cause.status !== 403) return false
+  clearTeacherToken()
+  teacherMode.value = false
+  sessionStorage.removeItem('travel_teacher_mode')
+  requestTeacher(retry)
+  return true
 }
 
 onMounted(authenticate)

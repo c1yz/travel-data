@@ -2,7 +2,7 @@
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { createRealtimeConnection, customerApi, DEMO_USERS, login, newId, travelApi } from './api'
+import { createRealtimeConnection, customerApi, DEMO_USERS, clearTeacherToken, hasTeacherToken, login, newId, teacherLogin, travelApi } from './api'
 
 marked.setOptions({ gfm: true, breaks: true })
 
@@ -61,13 +61,12 @@ const aiProcessingMessage = ref('')
 const choiceSending = ref(false)
 const pendingConsult = ref(null)
 const pendingPreset = ref(null)
-const teacherMode = ref(sessionStorage.getItem('travel_teacher_mode') === '1')
+const teacherMode = ref(sessionStorage.getItem('travel_teacher_mode') === '1' && hasTeacherToken())
 const teacherDialogOpen = ref(false)
 const teacherPassword = ref('')
 const teacherError = ref('')
 const teacherInput = ref(null)
 const pendingSend = ref(null)
-const TEACHER_CODE = atob('Y3l6MDIxNA==')
 const messageList = ref(null)
 let realtime
 
@@ -131,18 +130,21 @@ function closeTeacherDialog() {
 function exitTeacherMode() {
   teacherMode.value = false
   sessionStorage.removeItem('travel_teacher_mode')
+  clearTeacherToken()
 }
 
-function submitTeacher() {
-  if (teacherPassword.value !== TEACHER_CODE) {
-    teacherError.value = '教师密码不正确'
+async function submitTeacher() {
+  teacherError.value = ''
+  try {
+    await teacherLogin(teacherPassword.value)
+  } catch (cause) {
+    teacherError.value = cause.status === 403 ? '教师密码不正确' : cause.message
     return
   }
   teacherMode.value = true
   sessionStorage.setItem('travel_teacher_mode', '1')
   teacherDialogOpen.value = false
   teacherPassword.value = ''
-  teacherError.value = ''
   const pending = pendingSend.value
   pendingSend.value = null
   if (pending) sendPayload(pending.type, pending.content)
@@ -368,9 +370,17 @@ async function sendPayload(type, content) {
     const current = messages.value.find((item) => item.message_id === optimistic.message_id)
     if (current?.delivery_status === 'sending') current.delivery_status = 'sent'
   } catch (cause) {
-    updateAiProcessing()
     const current = messages.value.find((item) => item.message_id === optimistic.message_id)
     if (current?.delivery_status === 'sending') current.delivery_status = 'failed'
+    if (cause.status === 403) {
+      clearTeacherToken()
+      teacherMode.value = false
+      sessionStorage.removeItem('travel_teacher_mode')
+      updateAiProcessing()
+      requestTeacher({ type, content })
+      return
+    }
+    updateAiProcessing()
     error.value = cause.message
   }
 }
