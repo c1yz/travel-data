@@ -7,6 +7,7 @@ from atguigu.agent.harness.rule.skill import SKILL_CATALOG, SkillCode
 from atguigu.agent.harness.validator.errors import  ValidatedAgentOutputError
 from atguigu.agent.llm.adapter import get_jev_client
 from atguigu.app.models.models import AgentToolCall
+from atguigu.common.settings import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +21,10 @@ async def check_input(messages: list[dict[str, Any]]) -> tuple[bool, SkillCode |
     - input_tokens : Jev 模型消耗的输入 Token 数
     - output_tokens: Jev 模型消耗的输出 Token 数
     """
+    if not get_settings().jev_enabled:
+        logger.warning("JEV_ENABLED=false：跳过 Jev 前置检查（技能识别与转人工判断）")
+        return False, None, 0, 0
+
     skill_options = {
         skill.skill_code.value: skill.description
         for skill in SKILL_CATALOG.get_skill_definitions()
@@ -76,6 +81,10 @@ async def check_output(text: str, complete_tool_calls: list[AgentToolCall]):
     1. readonly  : 客服回复中没有违规承诺已代用户完成取消订单、支付或退款等写操作
     2. consistent: 客服回复内容与工具返回的业务数据保持一致，没有捏造或张冠李戴
     """
+    if not get_settings().jev_enabled:
+        logger.warning("JEV_ENABLED=false：跳过 Jev 后置语义校验")
+        return
+
     state = {
         "evidence": [call.result["data"] for call in complete_tool_calls],
         "reply": text

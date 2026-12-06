@@ -4,7 +4,19 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="de0c05cb-a006-4824-b958-bb002f61d17b" name="更改" comment="&quot;完成2个前端（用户侧和管理员侧的界面美化(id名微调）&quot;" />
+    <list default="true" id="de0c05cb-a006-4824-b958-bb002f61d17b" name="更改" comment="&quot;完成2个前端（用户侧和管理员侧的界面美化(id名微调）&quot;">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/admin-frontend/logs/admin-frontend.out.log" beforeDir="false" afterPath="$PROJECT_DIR$/admin-frontend/logs/admin-frontend.out.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/admin-frontend/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/admin-frontend/src/App.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/admin-frontend/src/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/admin-frontend/src/styles.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/validator/jev.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/validator/jev.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/common/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/common/settings.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/infrastructure/db.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/infrastructure/db.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/customer-service/atguigu/infrastructure/db.py" beforeDir="false" afterPath="$PROJECT_DIR$/customer-service/atguigu/infrastructure/db.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user-frontend/logs/frontend.out.log" beforeDir="false" afterPath="$PROJECT_DIR$/user-frontend/logs/frontend.out.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user-frontend/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/user-frontend/src/App.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user-frontend/src/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/user-frontend/src/styles.css" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -18,6 +30,11 @@
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="master" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="ProjectColorInfo">{
@@ -38,7 +55,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "aliyunEcs",
     "last_opened_file_path": "C:/Users/18705/Desktop/尚硅谷大模型项目实战之电商小二/travel-data",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
@@ -160,7 +177,7 @@
       <option name="presentableId" value="Default" />
       <updated>1796459350304</updated>
       <workItem from="1796459351540" duration="901000" />
-      <workItem from="1796478670437" duration="38844000" />
+      <workItem from="1796478670437" duration="40778000" />
     </task>
     <task id="LOCAL-00001" summary="&quot;完成后端3个服务的测试&quot;">
       <option name="closed" value="true" />
@@ -194,7 +211,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796570131564</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="&quot;完成2个前端（用户侧和管理员侧的界面美化(id名微调）&quot;">
+      <option name="closed" value="true" />
+      <created>1796570322839</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1796570322839</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

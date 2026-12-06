@@ -116,6 +116,17 @@ nav button.active { color: #fff; border-bottom-color: var(--amber); }
   background: rgba(255, 255, 255, .07);
 }
 .account select option { color: var(--ink); background: #fff; }
+.mode-badge {
+  border: 1px solid rgba(234, 242, 245, .32);
+  border-radius: 999px;
+  padding: 6px 11px;
+  color: rgba(234, 242, 245, .78);
+  background: rgba(255, 255, 255, .06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.mode-badge:hover { border-color: rgba(234, 242, 245, .6); color: #fff; }
+.mode-badge.teacher { border-color: rgba(242, 192, 120, .6); color: #f2c078; background: rgba(242, 192, 120, .14); }
 
 /* ---------- 页面骨架 ---------- */
 .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 44px 0 80px; }
@@ -454,6 +465,46 @@ nav button.active { color: #fff; border-bottom-color: var(--amber); }
 .operation-panel button.danger { background: var(--danger); }
 .operation-panel button.danger:hover:not(:disabled) { background: #963622; }
 
+/* ---------- 展示模式 / 教师模式 ---------- */
+.mode-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 42, 58, .52);
+  backdrop-filter: blur(6px);
+}
+.mode-card {
+  width: min(420px, 100%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+  display: grid;
+  gap: 12px;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(20, 37, 46, .32);
+}
+.mode-card h2 { margin: 0; font-family: var(--font-display); font-size: 24px; }
+.mode-desc { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.mode-card input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 11px 13px;
+  color: var(--ink);
+  background: #f8fbfc;
+}
+.mode-card input:focus { border-color: var(--teal); outline: 0; box-shadow: 0 0 0 3px rgba(14, 116, 144, .12); }
+.mode-error { margin: 0; color: var(--danger); font-size: 12px; }
+.mode-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.mode-actions button { min-height: 42px; border-radius: 8px; padding: 0 16px; font-weight: 600; }
+.mode-cancel { border: 1px solid var(--line-strong); color: var(--muted); background: #fff; }
+.mode-cancel:hover { border-color: var(--teal); color: var(--ink); }
+.mode-submit { border: 0; color: #fff; background: var(--teal); }
+.mode-submit:hover { background: var(--teal-deep); }
+
 /* ---------- 提示条 ---------- */
 .alert { position: fixed; top: 92px; left: 50%; z-index: 20; width: min(560px, calc(100% - 32px)); border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; padding: 12px 14px; transform: translateX(-50%); background: #fff; box-shadow: 0 18px 45px rgba(20, 37, 46, .16); animation: drop .22s ease both; }
 @keyframes drop { from { opacity: 0; transform: translate(-50%, -7px); } }
@@ -482,6 +533,7 @@ nav button.active { color: #fff; border-bottom-color: var(--amber); }
   .account { position: static; z-index: auto; border: 0; border-radius: 0; padding: 0; background: none; box-shadow: none; }
   .account::before { display: none; }
   .account select { max-width: 96px; padding: 7px 22px 7px 8px; color: var(--night-ink); background: rgba(255, 255, 255, .08); }
+  .mode-badge { padding: 5px 7px; font-size: 10px; }
   .account select option { color: var(--ink); background: #fff; }
   .page { width: min(100% - 26px, 1120px); padding: 30px 0 86px; }
   .chat-page { padding: 12px 0 86px; }

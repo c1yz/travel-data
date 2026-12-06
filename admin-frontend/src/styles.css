@@ -87,6 +87,17 @@ button:disabled { opacity: .4; cursor: not-allowed; transform: none !important; 
 .account select:hover { border-color: var(--line-hot); }
 .account select option { color: #13232a; background: #fff; }
 .account small { border: 1px solid rgba(52, 211, 153, .32); border-radius: 999px; padding: 4px 9px; color: var(--green); background: var(--green-soft); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.mode-badge {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 10px;
+  color: var(--muted);
+  background: var(--panel);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.mode-badge:hover { border-color: var(--line-hot); color: var(--ink); }
+.mode-badge.teacher { border-color: rgba(251, 191, 36, .45); color: var(--amber); background: var(--amber-soft); }
 
 .admin-main { width: min(1360px, calc(100% - 40px)); height: 100%; min-height: 0; margin: 0 auto; padding: 20px 0; overflow: hidden; }
 
@@ -203,6 +214,58 @@ td small { color: var(--muted); font-size: 12px; font-family: var(--font-mono); 
 .tool-call { margin: 9px 18px; border: 1px solid var(--line); border-left: 2px solid var(--blue); border-radius: 8px; padding: 10px; background: rgba(125, 211, 252, .04); }
 .tool-call small { float: right; color: var(--muted); font-family: var(--font-mono); }
 .evaluation { margin-top: 14px; padding: 18px; overflow: auto; border-radius: 10px; color: #a9c6dd; background: #08111c; font-family: var(--font-mono); font-size: 11px; line-height: 1.65; }
+/* ---------- 展示模式 / 教师模式 ---------- */
+.mode-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 10, 18, .62);
+  backdrop-filter: blur(6px);
+}
+.mode-card {
+  width: min(430px, 100%);
+  border: 1px solid var(--line-hot);
+  border-radius: 14px;
+  padding: 26px;
+  display: grid;
+  gap: 12px;
+  background: var(--panel);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+}
+.mode-kicker {
+  width: fit-content;
+  margin: 0;
+  border: 1px solid rgba(125, 211, 252, .3);
+  border-radius: 999px;
+  padding: 4px 9px;
+  color: var(--blue);
+  background: var(--blue-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+.mode-card h2 { margin: 0; font-family: var(--font-display); font-size: 24px; }
+.mode-desc { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.mode-card input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px 13px;
+  color: var(--ink);
+  background: var(--bg);
+}
+.mode-card input:focus { border-color: var(--blue); outline: 0; box-shadow: 0 0 0 3px rgba(125, 211, 252, .12); }
+.mode-error { margin: 0; color: var(--red); font-size: 12px; }
+.mode-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.mode-actions button { min-height: 42px; border-radius: 8px; padding: 0 16px; font-weight: 600; }
+.mode-cancel { border: 1px solid var(--line); color: var(--muted); background: transparent; }
+.mode-cancel:hover { border-color: var(--line-hot); color: var(--ink); }
+.mode-submit { border: 0; color: #04121c; background: var(--blue); }
+.mode-submit:hover { background: #a5e6ff; }
+
 .alert { position: fixed; top: 88px; left: 50%; z-index: 20; width: min(540px, calc(100% - 40px)); border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; padding: 12px 14px; transform: translateX(-50%); background: var(--panel); box-shadow: 0 18px 45px rgba(0, 0, 0, .4); animation: drop .22s ease both; }
 @keyframes drop { from { opacity: 0; transform: translate(-50%, -7px); } }
 .alert button { float: right; border: 0; color: inherit; background: none; }
@@ -224,6 +287,7 @@ td small { color: var(--muted); font-size: 12px; font-family: var(--font-mono); 
   .topbar nav { justify-self: center; }
   .topbar nav button { padding: 8px 10px; font-size: 12px; }
   .account select { width: 104px; padding: 8px 5px; }
+  .mode-badge { padding: 4px 7px; font-size: 9px; }
   .admin-main { width: min(100% - 24px, 1360px); min-height: calc(100dvh - 68px); padding: 14px 0; overflow: visible; }
   .workspace, .knowledge-layout { height: auto; grid-template-columns: 1fr; align-content: start; overflow: visible; }
   .queue { height: 290px; }
