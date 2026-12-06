@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from conftest import error_envelope, unwrap
 from app.config import DEMO_PAYMENT_SIGNATURE
 
 
@@ -26,7 +27,7 @@ def create_scenic_order(client, auth_headers, scenic_context):
         },
     )
     assert response.status_code == 200, response.text
-    return response.json()
+    return unwrap(response)
 
 
 def create_pending_payment(client, auth_headers, order_id):
@@ -36,7 +37,7 @@ def create_pending_payment(client, auth_headers, order_id):
         json={"paymentMethodCode": "alipay", "clientType": "app"},
     )
     assert response.status_code == 200, response.text
-    return response.json()
+    return unwrap(response)
 
 
 def mark_payment_success(client, payment_payload):
@@ -54,7 +55,7 @@ def mark_payment_success(client, payment_payload):
         },
     )
     assert response.status_code == 200, response.text
-    return response.json()
+    return unwrap(response)
 
 
 def test_create_list_and_detail_order(client, auth_headers, scenic_context):
@@ -69,7 +70,7 @@ def test_create_list_and_detail_order(client, auth_headers, scenic_context):
         params={"pageNo": 1, "pageSize": 10},
     )
     assert list_response.status_code == 200
-    listed = list_response.json()
+    listed = unwrap(list_response)
     assert "total" in listed
     assert any(item["orderId"] == created["orderId"] for item in listed["list"])
 
@@ -78,7 +79,7 @@ def test_create_list_and_detail_order(client, auth_headers, scenic_context):
         headers=auth_headers,
     )
     assert detail_response.status_code == 200
-    detail = detail_response.json()
+    detail = unwrap(detail_response)
     assert detail["orderId"] == created["orderId"]
     assert len(detail["items"]) == 1
 
@@ -93,7 +94,7 @@ def test_cancel_order(client, auth_headers, scenic_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["orderId"] == created["orderId"]
     assert data["statusCode"] == "cancelled"
 
@@ -110,7 +111,7 @@ def test_create_get_and_close_payment(client, auth_headers, scenic_context):
         headers=auth_headers,
     )
     assert get_response.status_code == 200
-    assert get_response.json()["paymentId"] == payment["paymentId"]
+    assert unwrap(get_response)["paymentId"] == payment["paymentId"]
 
     close_response = client.post(
         f"/api/v1/payments/{payment['paymentId']}/close",
@@ -118,7 +119,7 @@ def test_create_get_and_close_payment(client, auth_headers, scenic_context):
         json={"closeReason": "测试关闭"},
     )
     assert close_response.status_code == 200
-    assert close_response.json()["statusCode"] == "closed"
+    assert unwrap(close_response)["statusCode"] == "closed"
 
 
 def test_pay_order_compat_path(client, auth_headers, scenic_context):
@@ -131,7 +132,7 @@ def test_pay_order_compat_path(client, auth_headers, scenic_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["orderId"] == created["orderId"]
     assert data["statusCode"] == "pending"
     assert data["paymentMethodCode"] == "wechat"
@@ -152,7 +153,7 @@ def test_payment_callback_and_list_order_payments(client, auth_headers, scenic_c
         headers=auth_headers,
     )
     assert list_response.status_code == 200
-    payments = list_response.json()["list"]
+    payments = unwrap(list_response)["list"]
     assert any(item["paymentId"] == payment["paymentId"] for item in payments)
 
 
@@ -174,7 +175,9 @@ def test_payment_callback_requires_signature(client, auth_headers, scenic_contex
     )
 
     assert response.status_code == 401
-    assert response.json()["detail"] == "支付回调签名不合法"
+    body = error_envelope(response)
+    assert body["code"] == "UNAUTHORIZED"
+    assert body["message"] == "支付回调签名不合法"
 
 
 def test_create_list_and_detail_refund_request(client, auth_headers, scenic_context):
@@ -182,10 +185,10 @@ def test_create_list_and_detail_refund_request(client, auth_headers, scenic_cont
     payment = create_pending_payment(client, auth_headers, created["orderId"])
     mark_payment_success(client, payment)
 
-    order_detail = client.get(
+    order_detail = unwrap(client.get(
         f"/api/v1/orders/{created['orderId']}",
         headers=auth_headers,
-    ).json()
+    ))
     order_item_id = order_detail["items"][0]["orderItemId"]
     requested_amount = order_detail["items"][0]["saleAmount"]
 
@@ -196,7 +199,7 @@ def test_create_list_and_detail_refund_request(client, auth_headers, scenic_cont
     )
 
     assert create_response.status_code == 200
-    refund = create_response.json()
+    refund = unwrap(create_response)
     assert refund["orderId"] == created["orderId"]
     assert refund["orderItemId"] == order_item_id
     assert refund["statusCode"] == "pending"
@@ -207,7 +210,7 @@ def test_create_list_and_detail_refund_request(client, auth_headers, scenic_cont
         params={"pageNo": 1, "pageSize": 10},
     )
     assert list_response.status_code == 200
-    listed = list_response.json()
+    listed = unwrap(list_response)
     assert any(item["refundRequestId"] == refund["refundRequestId"] for item in listed["list"])
 
     detail_response = client.get(
@@ -215,7 +218,7 @@ def test_create_list_and_detail_refund_request(client, auth_headers, scenic_cont
         headers=auth_headers,
     )
     assert detail_response.status_code == 200
-    detail = detail_response.json()
+    detail = unwrap(detail_response)
     assert detail["refundRequestId"] == refund["refundRequestId"]
 
     refund_records_response = client.get(
@@ -223,4 +226,4 @@ def test_create_list_and_detail_refund_request(client, auth_headers, scenic_cont
         headers=auth_headers,
     )
     assert refund_records_response.status_code == 200
-    assert "list" in refund_records_response.json()
+    assert "list" in unwrap(refund_records_response)

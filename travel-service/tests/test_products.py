@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from conftest import unwrap
+
 
 def test_list_hotels(client, hotel_context):
     response = client.get(
@@ -14,7 +16,7 @@ def test_list_hotels(client, hotel_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert "list" in data
     assert "total" in data
     assert any(item["hotelId"] == hotel_context["hotelId"] for item in data["list"])
@@ -24,7 +26,7 @@ def test_get_hotel_detail(client, hotel_context):
     response = client.get(f"/api/v1/hotels/{hotel_context['hotelId']}")
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["hotelId"] == hotel_context["hotelId"]
     assert "bookingRule" in data
 
@@ -39,7 +41,7 @@ def test_list_hotel_room_types(client, hotel_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert "list" in data
     assert any(item["roomTypeId"] == hotel_context["roomTypeId"] for item in data["list"])
 
@@ -56,7 +58,7 @@ def test_list_scenic_spots(client, scenic_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert "list" in data
     assert "total" in data
     assert any(item["scenicSpotId"] == scenic_context["scenicSpotId"] for item in data["list"])
@@ -66,7 +68,7 @@ def test_get_scenic_detail(client, scenic_context):
     response = client.get(f"/api/v1/scenic-spots/{scenic_context['scenicSpotId']}")
 
     assert response.status_code == 200
-    assert response.json()["scenicSpotId"] == scenic_context["scenicSpotId"]
+    assert unwrap(response)["scenicSpotId"] == scenic_context["scenicSpotId"]
 
 
 def test_list_ticket_types(client, scenic_context):
@@ -76,7 +78,7 @@ def test_list_ticket_types(client, scenic_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert "list" in data
     assert any(item["ticketTypeId"] == scenic_context["ticketTypeId"] for item in data["list"])
 
@@ -94,7 +96,7 @@ def test_search_flights(client, flight_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["total"] > 0
     assert any(item["departureId"] == flight_context["departureId"] for item in data["list"])
 
@@ -103,7 +105,7 @@ def test_get_flight_detail(client, flight_context):
     response = client.get(f"/api/v1/flights/{flight_context['departureId']}")
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["departureId"] == flight_context["departureId"]
     assert len(data["cabins"]) > 0
 
@@ -121,7 +123,7 @@ def test_search_trains(client, train_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["total"] > 0
     assert any(item["departureId"] == train_context["departureId"] for item in data["list"])
 
@@ -130,7 +132,7 @@ def test_get_train_detail(client, train_context):
     response = client.get(f"/api/v1/trains/{train_context['departureId']}")
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["departureId"] == train_context["departureId"]
     assert len(data["seats"]) > 0
 
@@ -148,7 +150,7 @@ def test_search_buses(client, bus_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["total"] > 0
     assert any(item["departureId"] == bus_context["departureId"] for item in data["list"])
 
@@ -157,7 +159,7 @@ def test_get_bus_detail(client, bus_context):
     response = client.get(f"/api/v1/buses/{bus_context['departureId']}")
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["departureId"] == bus_context["departureId"]
     assert len(data["seats"]) > 0
 
@@ -174,7 +176,7 @@ def test_list_transfers(client, transfer_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["total"] > 0
     assert any(item["serviceId"] == transfer_context["serviceId"] for item in data["list"])
 
@@ -183,7 +185,7 @@ def test_get_transfer_detail(client, transfer_context):
     response = client.get(f"/api/v1/transfers/{transfer_context['serviceId']}")
 
     assert response.status_code == 200
-    assert response.json()["serviceId"] == transfer_context["serviceId"]
+    assert unwrap(response)["serviceId"] == transfer_context["serviceId"]
 
 
 def test_get_transfer_pricing(client, transfer_context):
@@ -197,6 +199,6 @@ def test_get_transfer_pricing(client, transfer_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["serviceId"] == transfer_context["serviceId"]
     assert data["availableInventory"] >= 0

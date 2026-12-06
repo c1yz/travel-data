@@ -16,6 +16,22 @@ from app.database import fetch_one  # noqa: E402
 from app.main import app  # noqa: E402
 
 
+def unwrap(response) -> Any:
+    """断言接口成功并返回信封里的 data。"""
+    body = response.json()
+    assert response.status_code < 400, f"{response.status_code}: {body}"
+    assert body.get("success") is True, body
+    return body["data"]
+
+
+def error_envelope(response) -> dict[str, Any]:
+    """断言接口返回错误信封，并返回 {code, message, data}。"""
+    body = response.json()
+    assert response.status_code >= 400, f"expected error, got {response.status_code}: {body}"
+    assert body.get("success") is False, body
+    return body
+
+
 def require_row(sql: str, params: tuple[object, ...] | None = None) -> dict[str, object]:
     row = fetch_one(sql, params)
     assert row is not None, f"Expected sample row for query: {sql}"

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from conftest import error_envelope, unwrap
+
 
 def test_list_available_coupon_templates(client, marketing_headers):
     response = client.get(
@@ -9,7 +11,7 @@ def test_list_available_coupon_templates(client, marketing_headers):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert "list" in data
     assert "total" in data
 
@@ -22,7 +24,7 @@ def test_list_user_coupons(client, marketing_headers):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert "list" in data
     assert "total" in data
 
@@ -35,7 +37,7 @@ def test_receive_coupon(client, marketing_headers, marketing_user_context):
     )
 
     assert response.status_code == 200
-    data = response.json()
+    data = unwrap(response)
     assert data["templateId"] == marketing_user_context["templateId"]
     assert data["statusCode"] == "available"
 
@@ -48,4 +50,6 @@ def test_receive_coupon_template_not_found(client, marketing_headers):
     )
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "优惠券模板不存在"
+    body = error_envelope(response)
+    assert body["code"] == "NOT_FOUND"
+    assert body["message"] == "优惠券模板不存在"
