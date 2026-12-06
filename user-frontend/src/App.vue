@@ -407,7 +407,7 @@ watch(route, loadPage)
 <template>
   <div class="app-shell">
     <header class="topbar">
-      <button class="brand" @click="navigate('/mall')"><span>小满</span> 旅行</button>
+      <button class="brand" @click="navigate('/mall')"><span>途遇</span> 旅行</button>
       <nav aria-label="主导航">
         <button :class="{ active: path === '/mall' }" :aria-current="path === '/mall' ? 'page' : undefined" @click="navigate('/mall')">服务</button>
         <button :class="{ active: path === '/chat' || path === '/' }" :aria-current="path === '/chat' || path === '/' ? 'page' : undefined" @click="navigate('/chat')">客服</button>

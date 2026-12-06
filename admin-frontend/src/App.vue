@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="admin-shell">
     <header class="topbar">
-      <div class="logo"><span>小满</span><div><strong>客服后台</strong><small>CONTROL CENTER</small></div></div>
+      <div class="logo"><span>途遇</span><div><strong>客服后台</strong><small>CONTROL CENTER</small></div></div>
       <nav aria-label="后台主导航">
         <button v-if="!isAdmin" :class="{ active: section === 'handoffs' }" :aria-current="section === 'handoffs' ? 'page' : undefined" @click="section = 'handoffs'; loadSection()">人工工作台</button>
         <button v-if="isAdmin" :class="{ active: section === 'observability' }" :aria-current="section === 'observability' ? 'page' : undefined" @click="section = 'observability'; loadSection()">监控指标</button>
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
           <div class="panel-title"><h2>待处理会话</h2><span>{{ handoffs.length }}</span></div>
           <div class="queue-scroll">
             <button v-for="item in handoffs" :key="item.id" :class="['queue-item', item.status === 'WAITING' ? 'waiting' : 'processing', { active: selectedHandoff?.id === item.id }]" @click="openHandoff(item)">
-              <span class="customer-avatar">{{ item.user_id.slice(-2) }}</span><span><strong>{{ item.user_id }}</strong><small>{{ item.summary }}</small></span><b>{{ item.status === 'ACTIVE' ? `处理中 · ${item.staff_id}` : '等待' }}</b>
+              <span class="customer-avatar">{{ item.user_id.slice(-2) }}</span><span><strong>用户 #{{ item.user_id }}</strong><small>{{ item.summary }}</small></span><b>{{ item.status === 'ACTIVE' ? `处理中 · ${item.staff_id}` : '等待' }}</b>
             </button>
             <div v-if="!handoffs.length" class="empty"><strong>队列已清空</strong><span>当前没有需要人工介入的会话</span></div>
           </div>
