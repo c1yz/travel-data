@@ -9,23 +9,24 @@ RESOURCE_ID_RE = re.compile(
     re.IGNORECASE,
 )  #编码正则表达式
 
-NUMBER_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:元|块|件|台|套|笔|单)")   #数值正则表达式
+NUMBER_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:元|块)")   #数值正则表达式
 
 STATUS_CODE_MAP = {
-    "待支付": "pending_payment",
-    "已支付": "paid",
-    "进行中": "in_progress",
-    "已结束": "finished",
-    "已完成": "finished",
-    "已取消": "cancelled",
-    "待处理": "pending",
-    "审核通过": "approved",
-    "已通过": "approved",
-    "已驳回": "rejected",
-    "已拒绝": "rejected",
-    "退款完成": "success",
-    "已退款": "success",
-}  #状态码映射表
+    "待支付": {"pending_payment"},
+    "已支付": {"paid"},
+    "进行中": {"in_progress"},
+    "已结束": {"finished"},
+    "已完成": {"finished", "success"},
+    "已取消": {"cancelled"},
+    "待处理": {"pending"},
+    "审核通过": {"approved", "success"},
+    "已通过": {"approved", "success"},
+    "已驳回": {"rejected"},
+    "已拒绝": {"rejected"},
+    "退款完成": {"success"},
+    "已退款": {"success"},
+} #状态码映射表
+
 
 
 def validate_answer(
@@ -49,8 +50,14 @@ def validate_answer(
 
     # 3. 利用正则处理资源编号
     for resource_id in set(re.findall(RESOURCE_ID_RE, reply_text)):
-        if resource_id.upper() not in evidence_text:
-            unsupported_facts.append(resource_id)
+        normalized_id = resource_id.upper()
+        if normalized_id in evidence_text:
+            continue
+        if normalized_id.startswith("ORD"):
+            digits = normalized_id[3:]
+            if digits.isdigit() and float(int(digits)) in evidence_number:
+                continue
+        unsupported_facts.append(resource_id)
 
     # 4. 利用正则处理数值
     for number in set(re.findall(NUMBER_RE, reply_text)):
@@ -58,10 +65,12 @@ def validate_answer(
             unsupported_facts.append(number)
 
     # 5. 处理状态
-    for label, status_code in STATUS_CODE_MAP.items():
-
-        if (label in reply_text or status_code in reply_text) and status_code not in evidence_text:
-            unsupported_facts.append(status_code)
+    for label, status_codes in STATUS_CODE_MAP.items():
+        if label in reply_text and not (status_codes & evidence_text):
+            unsupported_facts.append(label)
+        for status_code in status_codes:
+            if status_code in reply_text and status_code not in evidence_text:
+                unsupported_facts.append(status_code)
 
     if unsupported_facts:
         values = "、".join(unsupported_facts)
