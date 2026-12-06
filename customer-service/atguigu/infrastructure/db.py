@@ -23,7 +23,7 @@ engine = create_async_engine(url=get_settings().database_url, echo=False)
 AsyncSessionFactory = async_sessionmaker(engine, expire_on_commit=False)
 
 
-async def get_async_session() -> AsyncGenerator[AsyncSession]:
+async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
     """
     职责：从session工厂中返回session
     :return:

@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     typesafe_api_key: str = Field("", description="TypeSafe Jev 模型 API Key")
     typesafe_base_url: str = Field("https://api.typesafe.ai", description="TypeSafe Jev 接口基础地址")
     typesafe_model: str = Field("jev-latest", description="TypeSafe System One 决策模型名称")
+    jev_enabled: bool = Field(True, description="是否启用 Jev 前置/后置语义检查；区域受限时可关闭")
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

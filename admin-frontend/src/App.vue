@@ -22,6 +22,13 @@ const knowledgeChunks = ref([])
 const pdfFile = ref(null)
 const uploading = ref(false)
 const metrics = reactive({ service: {}, ai: {} })
+const teacherMode = ref(sessionStorage.getItem('travel_teacher_mode') === '1')
+const teacherDialogOpen = ref(false)
+const teacherPassword = ref('')
+const teacherError = ref('')
+const teacherInput = ref(null)
+const TEACHER_CODE = atob('Y3l6MDIxNA==')
+let pendingAction = null
 let realtime
 
 const isAdmin = computed(() => account.value.startsWith('admin_'))
@@ -98,6 +105,10 @@ function onFileChange(event) {
 }
 
 async function submitKnowledgeUpload() {
+  if (!teacherMode.value) {
+    requestTeacher(() => submitKnowledgeUpload())
+    return
+  }
   if (!pdfFile.value) return
   uploading.value = true
   error.value = ''
@@ -128,6 +139,10 @@ async function openHandoff(item) {
 }
 
 async function acceptHandoff() {
+  if (!teacherMode.value) {
+    requestTeacher(() => acceptHandoff())
+    return
+  }
   accepting.value = true
   error.value = ''
   try {
@@ -150,6 +165,10 @@ async function acceptHandoff() {
 }
 
 async function sendReply() {
+  if (!teacherMode.value) {
+    requestTeacher(() => sendReply())
+    return
+  }
   const text = reply.value.trim()
   if (!text) return
   await execute(async () => {
@@ -161,6 +180,10 @@ async function sendReply() {
 }
 
 async function resolveHandoff() {
+  if (!teacherMode.value) {
+    requestTeacher(() => resolveHandoff())
+    return
+  }
   if (!confirm('确认结束人工服务并交还 AI 客服？')) return
   await execute(async () => {
     await adminApi.resolve(session.token, selectedHandoff.value.id)
@@ -199,6 +222,41 @@ async function execute(action) {
   try { await action() } catch (cause) { error.value = cause.message }
 }
 
+function requestTeacher(action = null) {
+  pendingAction = action
+  teacherPassword.value = ''
+  teacherError.value = ''
+  teacherDialogOpen.value = true
+  nextTick(() => teacherInput.value?.focus())
+}
+
+function closeTeacherDialog() {
+  teacherDialogOpen.value = false
+  pendingAction = null
+  teacherPassword.value = ''
+  teacherError.value = ''
+}
+
+function exitTeacherMode() {
+  teacherMode.value = false
+  sessionStorage.removeItem('travel_teacher_mode')
+}
+
+function submitTeacher() {
+  if (teacherPassword.value !== TEACHER_CODE) {
+    teacherError.value = '教师密码不正确'
+    return
+  }
+  teacherMode.value = true
+  sessionStorage.setItem('travel_teacher_mode', '1')
+  teacherDialogOpen.value = false
+  teacherPassword.value = ''
+  teacherError.value = ''
+  const action = pendingAction
+  pendingAction = null
+  if (action) action()
+}
+
 onMounted(authenticate)
 onBeforeUnmount(() => {
   realtime?.close()
@@ -215,6 +273,9 @@ onBeforeUnmount(() => {
         <button v-if="isAdmin" :class="{ active: section === 'knowledge' }" :aria-current="section === 'knowledge' ? 'page' : undefined" @click="section = 'knowledge'; loadSection()">知识库</button>
       </nav>
       <div class="account">
+        <button type="button" :class="['mode-badge', { teacher: teacherMode }]" @click="teacherMode ? exitTeacherMode() : requestTeacher()">
+          {{ teacherMode ? '教师模式' : '展示模式' }}
+        </button>
         <select v-model="account" aria-label="切换后台账号" @change="authenticate"><option value="admin_001">系统管理员</option><option value="agent_001">客服小周</option></select>
         <small>{{ session.principal?.role || 'loading' }}</small>
       </div>
@@ -290,5 +351,19 @@ onBeforeUnmount(() => {
         </div>
       </section>
     </main>
+
+    <div v-if="teacherDialogOpen" class="mode-modal" @click.self="closeTeacherDialog">
+      <form class="mode-card" @submit.prevent="submitTeacher">
+        <p class="mode-kicker">TEACHER MODE</p>
+        <h2>进入教师模式</h2>
+        <p class="mode-desc">展示模式下只能查看工单与指标。输入教师密码后，才能接单、回复和结束服务。</p>
+        <input ref="teacherInput" v-model="teacherPassword" type="password" placeholder="教师密码" autocomplete="off" />
+        <p v-if="teacherError" class="mode-error">{{ teacherError }}</p>
+        <div class="mode-actions">
+          <button type="button" class="mode-cancel" @click="closeTeacherDialog">取消</button>
+          <button type="submit" class="mode-submit">进入教师模式</button>
+        </div>
+      </form>
+    </div>
   </div>
 </template>

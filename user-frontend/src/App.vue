@@ -61,6 +61,13 @@ const aiProcessingMessage = ref('')
 const choiceSending = ref(false)
 const pendingConsult = ref(null)
 const pendingPreset = ref(null)
+const teacherMode = ref(sessionStorage.getItem('travel_teacher_mode') === '1')
+const teacherDialogOpen = ref(false)
+const teacherPassword = ref('')
+const teacherError = ref('')
+const teacherInput = ref(null)
+const pendingSend = ref(null)
+const TEACHER_CODE = atob('Y3l6MDIxNA==')
 const messageList = ref(null)
 let realtime
 
@@ -104,6 +111,41 @@ function navigate(to, { keepNotice = false } = {}) {
   if (!keepNotice) notice.value = ''
   history.pushState({}, '', to)
   route.value = `${location.pathname}${location.search}`
+}
+
+function requestTeacher(pending = null) {
+  pendingSend.value = pending
+  teacherPassword.value = ''
+  teacherError.value = ''
+  teacherDialogOpen.value = true
+  nextTick(() => teacherInput.value?.focus())
+}
+
+function closeTeacherDialog() {
+  teacherDialogOpen.value = false
+  pendingSend.value = null
+  teacherPassword.value = ''
+  teacherError.value = ''
+}
+
+function exitTeacherMode() {
+  teacherMode.value = false
+  sessionStorage.removeItem('travel_teacher_mode')
+}
+
+function submitTeacher() {
+  if (teacherPassword.value !== TEACHER_CODE) {
+    teacherError.value = '教师密码不正确'
+    return
+  }
+  teacherMode.value = true
+  sessionStorage.setItem('travel_teacher_mode', '1')
+  teacherDialogOpen.value = false
+  teacherPassword.value = ''
+  teacherError.value = ''
+  const pending = pendingSend.value
+  pendingSend.value = null
+  if (pending) sendPayload(pending.type, pending.content)
 }
 
 function conversationModeLabel(mode) {
@@ -300,6 +342,10 @@ async function loadPage() {
 }
 
 async function sendPayload(type, content) {
+  if (!teacherMode.value) {
+    requestTeacher({ type, content })
+    return
+  }
   if (conversationMode.value === 'AI') {
     updateAiProcessing('active', 'AI 正在处理你的问题')
   } else {
@@ -415,6 +461,9 @@ watch(route, loadPage)
         <button :class="{ active: path.startsWith('/me') }" :aria-current="path.startsWith('/me') ? 'page' : undefined" @click="navigate('/me')">我的</button>
       </nav>
       <div class="account">
+        <button type="button" :class="['mode-badge', { teacher: teacherMode }]" @click="teacherMode ? exitTeacherMode() : requestTeacher()">
+          {{ teacherMode ? '教师模式' : '展示模式' }}
+        </button>
         <select v-model="selectedUser" aria-label="切换体验账号" @change="establishSession">
           <option v-for="user in DEMO_USERS" :key="user.id" :value="user.id">{{ user.name }}</option>
         </select>
@@ -506,7 +555,7 @@ watch(route, loadPage)
               </article>
             </section>
             <form class="composer" @submit.prevent="sendMessage">
-              <textarea v-model="draft" rows="2" aria-label="输入客服问题" placeholder="描述你的问题；业务操作会在对应页面确认" @keydown.enter.exact.prevent="sendMessage" />
+              <textarea v-model="draft" rows="2" aria-label="输入客服问题" :placeholder="teacherMode ? '描述你的问题；业务操作会在对应页面确认' : '展示模式：发送前需要教师密码'" @keydown.enter.exact.prevent="sendMessage" />
               <button :disabled="!draft.trim()">发送</button>
             </form>
           </div>
@@ -617,5 +666,19 @@ watch(route, loadPage)
         </section>
       </template>
     </main>
+
+    <div v-if="teacherDialogOpen" class="mode-modal" @click.self="closeTeacherDialog">
+      <form class="mode-card" @submit.prevent="submitTeacher">
+        <p class="eyebrow">TEACHER MODE</p>
+        <h2>进入教师模式</h2>
+        <p class="mode-desc">展示模式下只能浏览界面。输入教师密码后，才能发起对话。</p>
+        <input ref="teacherInput" v-model="teacherPassword" type="password" placeholder="教师密码" autocomplete="off" />
+        <p v-if="teacherError" class="mode-error">{{ teacherError }}</p>
+        <div class="mode-actions">
+          <button type="button" class="mode-cancel" @click="closeTeacherDialog">取消</button>
+          <button type="submit" class="mode-submit">进入教师模式</button>
+        </div>
+      </form>
+    </div>
   </div>
 </template>
