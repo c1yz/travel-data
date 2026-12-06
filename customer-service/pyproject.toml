@@ -1,5 +1,5 @@
 [project]
-name = "ecommerce-customer-service"
+name = "travel-customer-service"
 version = "1.0.0"
 description = "对话、实时消息和人工转接服务"
 requires-python = ">=3.12"

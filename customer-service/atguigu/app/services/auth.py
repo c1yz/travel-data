@@ -36,6 +36,17 @@ def authorized_user(authorization: str | None, *require_role: str) -> CurrentUse
     return current_user
 
 
+def decode_access_token(access_token: str) -> CurrentUser:
+    """
+    职责：根据令牌获取用户身份信息
+    :param access_token:
+    :return:
+    """
+
+    user_info_dict = jwt.decode(access_token, key=get_settings().jwt_secret, algorithms=[get_settings().jwt_algorithm])
+
+    return CurrentUser.model_validate(user_info_dict)
+
 def encode_access_token(user_id: str, role: str = "user") -> str:
     if role not in ("user", "staff", "admin"):
         raise ValueError(f"不支持的角色: {role}")
@@ -48,6 +59,5 @@ def encode_access_token(user_id: str, role: str = "user") -> str:
     access_token = jwt.encode(payload, key=get_settings().jwt_secret, algorithm=get_settings().jwt_algorithm)
 
     return access_token
-
 
 

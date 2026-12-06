@@ -2,7 +2,7 @@ import asyncio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from atguigu.app.routers import chat, admin, realtime
+from atguigu.app.routers import chat, admin, realtime, auth
 from atguigu.app.worker.ai import AIWorker
 from atguigu.app.worker.realtime import RealtimeWorker
 from atguigu.common.settings import get_settings
@@ -30,3 +30,7 @@ app.add_middleware(
 app.include_router(chat.router)
 app.include_router(admin.router)
 app.include_router(realtime.router)
+
+app.include_router(auth.router)
+
+
