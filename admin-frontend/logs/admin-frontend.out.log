@@ -1,9 +1,18 @@
-[2m10:14:15[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
+[2m21:17:18[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
 
-  [32m[1mVITE[22m v8.2.1[39m  [2mready in [0m[1m1027[22m[2m[0m ms[22m
+  [32m[1mVITE[22m v8.2.1[39m  [2mready in [0m[1m2417[22m[2m[0m ms[22m
 
   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5174[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://198.18.0.1:[1m5174[22m/[39m     [2mFlClash[22m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://172.20.10.4:[1m5174[22m/[39m    [2mWLAN[22m
   [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.228.1:[1m5174[22m/[39m  [2mVMware Network Adap…[22m
   [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.100.1:[1m5174[22m/[39m  [2mVMware Network Adap…[22m
-  [32m➜[39m  [1mNetwork[22m: [36mhttp://172.20.10.4:[1m5174[22m/[39m    [2mWLAN[22m
 [2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[2m21:37:01[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue[22m
+[2m21:37:07[22m [36m[1m[vite][22m[39m [32m.env changed, restarting server...[39m
+[2m21:37:08[22m [36m[1m[vite][22m[39m server restarted.
+[2m21:41:24[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue[22m
+[2m21:41:24[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue[22m
+[2m21:41:24[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue[22m
+[2m21:41:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue[22m
+[2m21:41:30[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.vue[22m
