@@ -1,0 +1,196 @@
+name: travel-customer
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: travel-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: travel
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  postgres:
+    image: postgres:16
+    container_name: travel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: customer_service
+      TZ: Asia/Shanghai
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./init/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d customer_service"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  redis:
+    image: redis:7
+    container_name: travel-redis
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  travel-service:
+    build:
+      context: ../travel-service
+    container_name: travel-service
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_NAME: travel
+      APP_PORT: "8010"
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      DEMO_PAYMENT_SIGNATURE: ${DEMO_PAYMENT_SIGNATURE:-mock-payment-signature}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  ai-service:
+    build:
+      context: ../ai-service
+    container_name: travel-ai-service
+    restart: unless-stopped
+    environment:
+      AI_DATABASE_URL: postgresql+psycopg://app:${POSTGRES_PASSWORD}@postgres:5432/ai_customer_service
+      API_HOST: 0.0.0.0
+      API_PORT: "8002"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      TRAVEL_BASE_URL: http://travel-service:8010/compat/api/v1
+      TRAVEL_TIMEOUT_SECONDS: ${TRAVEL_TIMEOUT_SECONDS:-8}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      LLM_PROVIDER: ${LLM_PROVIDER:-kaggle}
+      KAGGLE_MODEL: ${KAGGLE_MODEL:-gemini-3.6-flash}
+      MODEL_PROXY_URL: ${MODEL_PROXY_URL:-}
+      MODEL_PROXY_API_KEY: ${MODEL_PROXY_API_KEY:-}
+      MODEL_PROXY_EXPIRY_TIME: ${MODEL_PROXY_EXPIRY_TIME:-}
+      MODEL_PROXY_CREDENTIALS_FILE: /run/kaggle/model_proxy.env
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-120}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-1}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MAX_RETRIES: ${DEEPSEEK_MAX_RETRIES:-1}
+      AGENT_MAX_ATTEMPTS: ${AGENT_MAX_ATTEMPTS:-3}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-}
+      LLM_FALLBACK_MAX_RETRIES: ${LLM_FALLBACK_MAX_RETRIES:-0}
+      LLM_FALLBACK_API_KEY: ${LLM_FALLBACK_API_KEY:-}
+      LLM_FALLBACK_BASE_URL: ${LLM_FALLBACK_BASE_URL:-}
+      TYPESAFE_BASE_URL: ${TYPESAFE_BASE_URL:-https://api.typesafe.ai}
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+      TYPESAFE_MODEL: ${TYPESAFE_MODEL:-jev-latest}
+      JEV_ENABLED: ${JEV_ENABLED:-true}
+    volumes:
+      - ./kaggle:/run/kaggle:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      travel-service:
+        condition: service_started
+
+  kaggle-refresh:
+    build:
+      context: .
+      dockerfile: kaggle-refresh.Dockerfile
+    container_name: travel-kaggle-refresh
+    restart: unless-stopped
+    environment:
+      KAGGLE_CONFIG_DIR: /work
+    volumes:
+      - ./kaggle:/work
+
+  customer-service:
+    build:
+      context: ../customer-service
+    container_name: travel-customer-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:${POSTGRES_PASSWORD}@postgres:5432/customer_service
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      API_HOST: 0.0.0.0
+      API_PORT: "8000"
+      REDIS_URL: redis://redis:6379/0
+      AI_SERVICE_URL: http://ai-service:8002
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-30}
+      AI_WORKER_MAX_ATTEMPTS: ${AI_WORKER_MAX_ATTEMPTS:-3}
+      AI_WORKER_RETRY_DELAY_SECONDS: ${AI_WORKER_RETRY_DELAY_SECONDS:-2}
+      TEACHER_PASSWORD: ${TEACHER_PASSWORD:-cyz0214}
+      TEACHER_TOKEN_EXPIRE_MINUTES: ${TEACHER_TOKEN_EXPIRE_MINUTES:-720}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        VITE_CUSTOMER_SERVICE_URL: ${PUBLIC_BASE_URL}
+        VITE_TRAVEL_SERVICE_URL: ${PUBLIC_BASE_URL}/travel/compat/api/v1
+        VITE_AI_SERVICE_URL: ${PUBLIC_BASE_URL}/ai
+    container_name: travel-web
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      travel-service:
+        condition: service_started
+      ai-service:
+        condition: service_started
+      customer-service:
+        condition: service_started
+
+  caddy:
+    image: caddy:2
+    container_name: travel-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_started
+
+volumes:
+  mysql-data:
+  pg-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

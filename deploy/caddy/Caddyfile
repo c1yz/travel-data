@@ -1,0 +1,4 @@
+cyzai.cc {
+    encode zstd gzip
+    reverse_proxy travel-web:80
+}
