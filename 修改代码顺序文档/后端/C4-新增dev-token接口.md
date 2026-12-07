@@ -3,7 +3,7 @@
 > 所属大块：customer-service
 > 前置模块：C1（配置基线）、C2（Redis 客户端）、C3（JWT 签发支持角色）
 > 后续模块：C5（包名改旅游语义）
-> 本模块边界：新增 `customer-service/atguigu/app/routers/auth.py`，并在 `customer-service/atguigu/app/app.py` 注册；`services/auth.py`（C3 已改）、`schemas.py`、`dependecies.py`、`settings.py`、`.env` 本模块都不动。
+> 本模块边界：新增 `../../customer-service/atguigu/app/routers/auth.py`，并在 `customer-service/atguigu/app/app.py` 注册；`services/auth.py`（C3 已改）、`schemas.py`、`dependecies.py`、`settings.py`、`.env` 本模块都不动。
 
 ---
 
@@ -11,8 +11,8 @@
 
 | 编号 | 文件（相对 `travel-data\`） | 改什么 | 是否改变运行行为 |
 |---|---|---|---|
-| 1 | `customer-service/atguigu/app/routers/auth.py` | 新建：`POST /api/v1/auth/dev-token`，按 `user_id` + `role` 签发 JWT | 是（新增一个开发接口） |
-| 2 | `customer-service/atguigu/app/app.py` | 导入并注册新路由 | 是（新接口才可访问） |
+| 1 | `../../customer-service/atguigu/app/routers/auth.py` | 新建：`POST /api/v1/auth/dev-token`，按 `user_id` + `role` 签发 JWT | 是（新增一个开发接口） |
+| 2 | `../../customer-service/atguigu/app/app.py` | 导入并注册新路由 | 是（新接口才可访问） |
 
 本模块不校验用户是否存在于旅游库（customer-service 没有连接 travel MySQL），用户不存在的校验由 travel-service 在使用 token 时完成。
 
@@ -22,9 +22,9 @@
 
 ### 1.1 位置
 
-新文件：`customer-service/atguigu/app/routers/auth.py`
+新文件：`../../customer-service/atguigu/app/routers/auth.py`
 
-当前 `customer-service/atguigu/app/routers/` 目录下只有三个路由文件（没有 `__init__.py`，Python 按命名空间包处理）：
+当前 `../../customer-service/atguigu/app/routers` 目录下只有三个路由文件（没有 `__init__.py`，Python 按命名空间包处理）：
 
 ```
 customer-service/atguigu/app/routers/
@@ -47,7 +47,7 @@ customer-service/atguigu/app/routers/
    travel-service 只认 `X-User-Id` 或 JWT，本身不提供登录接口；原来签发 token 的 ecommerce-service 已经不在链路上。没有这个接口，前端和联调脚本都拿不到 token，customer-service 的接口全部 401。
 
 2. **旧 ecommerce token 不能直接复用。**
-   ecommerce 的用户 ID 是 `user_001` 这类字符串，而 travel-service 的 JWT 校验要求 `user_id` 是**数字**（`travel-service/app/dependencies.py` 的 `_decode_user_id`）。直接把旧 token 拿来用会被拒绝，所以必须按旅游用户 ID 重新签发。
+   ecommerce 的用户 ID 是 `user_001` 这类字符串，而 travel-service 的 JWT 校验要求 `user_id` 是 **数字**（`../../travel-service/app/dependencies.py` 的 `_decode_user_id`）。直接把旧 token 拿来用会被拒绝，所以必须按旅游用户 ID 重新签发。
 
 3. **C3 只解决了"能签什么角色"，还没有"从哪里触发签发"。**
    C3 把 `encode_access_token` 扩展成支持 `user/staff/admin`，但它仍是内部函数；没有路由，外部无法使用这个能力，C3 的改动等于悬空。
@@ -125,7 +125,7 @@ def issue_dev_token(payload: DevTokenRequest) -> DevTokenResponse:
 
 ### 2.1 位置
 
-文件：`customer-service/atguigu/app/app.py`
+文件：`../../customer-service/atguigu/app/app.py`
 
 当前第 5 行：
 
@@ -172,7 +172,7 @@ app.include_router(auth.router)
 ### 2.6 注意点
 
 - 只加 import 和 include，不改 `lifespan`、CORS、其它路由。
-- 如果 import 报 `cannot import name 'auth'`，先确认文件路径是 `customer-service/atguigu/app/routers/auth.py`（不是 `services/auth.py`）。
+- 如果 import 报 `cannot import name 'auth'`，先确认文件路径是 `../../customer-service/atguigu/app/routers/auth.py`（不是 `services/auth.py`）。
 
 ---
 
@@ -180,11 +180,11 @@ app.include_router(auth.router)
 
 | 文件/配置 | 为什么本模块不动 |
 |---|---|
-| `customer-service/atguigu/app/services/auth.py` | C3 已完成签发函数；C4 只调用 |
-| `customer-service/atguigu/app/schemas.py` | 开发接口的模型放在 `routers/auth.py` 内，避免改共享契约 |
-| `customer-service/atguigu/app/dependecies.py` | 现有 `UserRoleDep/StaffRoleDep/AdminRoleDep` 不变 |
-| `customer-service/atguigu/app/routers/chat.py`、`admin.py`、`realtime.py` | 业务路由不动 |
-| `customer-service/atguigu/common/settings.py`、`.env` | C1 已完成；本模块不需要新配置 |
+| `../../customer-service/atguigu/app/services/auth.py` | C3 已完成签发函数；C4 只调用 |
+| `../../customer-service/atguigu/app/schemas.py` | 开发接口的模型放在 `routers/auth.py` 内，避免改共享契约 |
+| `../../customer-service/atguigu/app/dependecies.py` | 现有 `UserRoleDep/StaffRoleDep/AdminRoleDep` 不变 |
+| `../../customer-service/atguigu/app/routers/chat.py`、`admin.py`、`realtime.py` | 业务路由不动 |
+| `../../customer-service/atguigu/common/settings.py`、`.env` | C1 已完成；本模块不需要新配置 |
 | 前端 | 本轮不改；前端后续把登录请求指向这个接口即可 |
 
 ---
@@ -273,7 +273,7 @@ PowerShell 遇到 4xx 会抛异常，这是预期的；也可以加 `-SkipHttpEr
 
 ## 6. 完成标志
 
-- [x] 新增 `customer-service/atguigu/app/routers/auth.py`
+- [x] 新增 `../../customer-service/atguigu/app/routers/auth.py`
 - [x] `POST /api/v1/auth/dev-token` 能返回 `access_token/token_type/user_id/role`
 - [x] `app.py` 已 import 并 `include_router(auth.router)`
 - [x] user / staff / admin 三种 token 都能签出
@@ -286,7 +286,7 @@ PowerShell 遇到 4xx 会抛异常，这是预期的；也可以加 `-SkipHttpEr
 ## 7. 回滚方式
 
 1. 删除 `app.py` 里的 `include_router(auth.router)` 和 import 中的 `auth`；
-2. 删除 `customer-service/atguigu/app/routers/auth.py`；
+2. 删除 `../../customer-service/atguigu/app/routers/auth.py`；
 3. 重启服务。
 
 回滚后 C1–C3 不受影响，只是又回到"没有 token 获取入口"的状态。

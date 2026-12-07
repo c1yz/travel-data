@@ -3,7 +3,7 @@
 > 所属大块：customer-service
 > 前置模块：C1（配置基线）、C2（Redis 客户端改用配置）
 > 后续模块：C4（新增 dev-token 接口）
-> 本模块边界：只改 `customer-service/atguigu/app/services/auth.py`；`worker/ai.py`、`schemas.py`、`app.py`、路由文件本模块都不动（dev-token 路由属于 C4）。
+> 本模块边界：只改 `../../customer-service/atguigu/app/services/auth.py`；`worker/ai.py`、`schemas.py`、`app.py`、路由文件本模块都不动（dev-token 路由属于 C4）。
 
 ---
 
@@ -11,7 +11,7 @@
 
 | 编号 | 文件（相对 `travel-data\`） | 改什么 | 是否改变运行行为 |
 |---|---|---|---|
-| 1 | `customer-service/atguigu/app/services/auth.py` | `encode_access_token` 增加 `role` 参数并校验取值，默认仍是 `user` | 否（现有唯一调用方不传 role，行为不变） |
+| 1 | `../../customer-service/atguigu/app/services/auth.py` | `encode_access_token` 增加 `role` 参数并校验取值，默认仍是 `user` | 否（现有唯一调用方不传 role，行为不变） |
 
 改完后，customer-service 能分别签出 `user`、`staff`、`admin` 三种 token；现有 worker 给 ai-service 签 token 的逻辑保持原样。
 
@@ -21,7 +21,7 @@
 
 ### 1.1 位置
 
-文件：`customer-service/atguigu/app/services/auth.py`
+文件：`../../customer-service/atguigu/app/services/auth.py`
 
 当前第 51–69 行：
 
@@ -117,12 +117,12 @@ def encode_access_token(user_id: str, role: str = "user") -> str:
 
 | 文件/函数 | 为什么本模块不动 |
 |---|---|
-| `customer-service/atguigu/app/services/auth.py` 的 `decode_access_token` | 只做验证与反序列化，与签发角色无关 |
-| `customer-service/atguigu/app/services/auth.py` 的 `authorized_user` | 按 `require_role` 鉴权，逻辑不变 |
-| `customer-service/atguigu/app/worker/ai.py` | 单参数调用仍能工作，默认角色就是 `user` |
-| `customer-service/atguigu/app/schemas.py` | `CurrentUser.role` 已经是 `user/staff/admin`，无需改 |
-| `customer-service/atguigu/app/app.py`、`app/routers/*` | dev-token 路由与注册属于 C4 |
-| `customer-service/.env`、`common/settings.py` | C1 已完成；JWT 密钥/算法本模块不改 |
+| `../../customer-service/atguigu/app/services/auth.py` 的 `decode_access_token` | 只做验证与反序列化，与签发角色无关 |
+| `../../customer-service/atguigu/app/services/auth.py` 的 `authorized_user` | 按 `require_role` 鉴权，逻辑不变 |
+| `../../customer-service/atguigu/app/worker/ai.py` | 单参数调用仍能工作，默认角色就是 `user` |
+| `../../customer-service/atguigu/app/schemas.py` | `CurrentUser.role` 已经是 `user/staff/admin`，无需改 |
+| `../../customer-service/atguigu/app/app.py`、`app/routers/*` | dev-token 路由与注册属于 C4 |
+| `../../customer-service/.env`、`common/settings.py` | C1 已完成；JWT 密钥/算法本模块不改 |
 
 ---
 

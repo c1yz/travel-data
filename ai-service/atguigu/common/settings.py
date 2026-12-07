@@ -24,15 +24,35 @@ class Settings(BaseSettings):
     travel_base_url: str = Field("http://127.0.0.1:8010/compat/api/v1", description="旅游业务服务接口地址")
     travel_timeout_seconds: float = Field(8.0, description="调用旅游业务服务的 HTTP 超时秒数")
 
-    llm_provider: Literal["deepseek", "qwen"] = Field(
-        "deepseek",
+    llm_provider: Literal["deepseek", "qwen", "kaggle"] = Field(
+        "kaggle",
         description="大模型提供商类型",
     )
-    llm_model: str = Field("deepseek-chat", description="主模型（DeepSeek）名称")
-    llm_api_key: str = Field("", description="主模型 API Key")
-    llm_base_url: str = Field("https://api.deepseek.com", description="主模型接口基础地址")
-    llm_timeout_seconds: float = Field(15.0, description="单次调用大模型的超时秒数")
-    llm_max_retries: int = Field(0, description="主模型调用失败时的 SDK 内部重试次数（0 表示失败立即回退到备用模型）")
+    llm_model: str = Field(
+        "gemini-3.6-flash",
+        validation_alias=AliasChoices("KAGGLE_MODEL", "LLM_MODEL"),
+        description="主模型名称（Kaggle Model Proxy 上的 Gemini 3.6 Flash）",
+    )
+    llm_api_key: str = Field(
+        "",
+        validation_alias=AliasChoices("MODEL_PROXY_API_KEY", "LLM_API_KEY"),
+        description="主模型 API Key（Kaggle Model Proxy 凭证）",
+    )
+    llm_base_url: str = Field(
+        "",
+        validation_alias=AliasChoices("MODEL_PROXY_URL", "LLM_BASE_URL"),
+        description="主模型接口基础地址（Kaggle Model Proxy 地址）",
+    )
+    llm_timeout_seconds: float = Field(120.0, description="单次调用大模型的超时秒数")
+    llm_max_retries: int = Field(1, description="主模型调用失败时的 SDK 内部重试次数")
+    model_proxy_credentials_file: str = Field(
+        "",
+        description="Kaggle Model Proxy 凭证文件路径；文件存在时优先于环境变量，可被刷新容器动态更新",
+    )
+    deepseek_model: str = Field("deepseek-flash", description="DeepSeek 备用模型名称")
+    deepseek_api_key: str = Field("", description="DeepSeek API Key；留空时跳过该备用模型")
+    deepseek_base_url: str = Field("https://api.deepseek.com", description="DeepSeek 接口基础地址")
+    deepseek_max_retries: int = Field(1, description="DeepSeek 调用失败时的 SDK 内部重试次数")
 
     llm_fallback_model: str = Field("qwen3.8-max-0902", description="备用大模型名称")
     llm_fallback_max_retries: int = Field(1, description="备用模型调用失败时的 SDK 内部重试次数")

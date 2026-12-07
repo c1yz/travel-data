@@ -4,18 +4,31 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="de0c05cb-a006-4824-b958-bb002f61d17b" name="更改" comment="&quot;完成2个前端（用户侧和管理员侧的界面美化(id名微调）&quot;">
+    <list default="true" id="de0c05cb-a006-4824-b958-bb002f61d17b" name="更改" comment="&quot;完成云端双模式&quot;">
+      <change afterPath="$PROJECT_DIR$/test/kaggleAiApiTest.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/admin-frontend/logs/admin-frontend.out.log" beforeDir="false" afterPath="$PROJECT_DIR$/admin-frontend/logs/admin-frontend.out.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/admin-frontend/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/admin-frontend/src/App.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/admin-frontend/src/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/admin-frontend/src/styles.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/validator/jev.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/validator/jev.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/agent/agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/agent/agent.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/tools/executor.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/agent/harness/tools/executor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/agent/llm/adapter.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/agent/llm/adapter.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/app/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/app/app.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ai-service/atguigu/common/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/common/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ai-service/atguigu/infrastructure/db.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/atguigu/infrastructure/db.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/customer-service/atguigu/infrastructure/db.py" beforeDir="false" afterPath="$PROJECT_DIR$/customer-service/atguigu/infrastructure/db.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user-frontend/logs/frontend.out.log" beforeDir="false" afterPath="$PROJECT_DIR$/user-frontend/logs/frontend.out.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user-frontend/src/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/user-frontend/src/App.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user-frontend/src/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/user-frontend/src/styles.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ai-service/test.py" beforeDir="false" afterPath="$PROJECT_DIR$/ai-service/test.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/travel-service/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/travel-service/pyproject.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/travel-service/uv.lock" beforeDir="false" afterPath="$PROJECT_DIR$/travel-service/uv.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/A1-配置字段改名.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/A1-配置字段改名.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/A2-HTTP客户端适配.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/A2-HTTP客户端适配.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/A3-工具定义与注册表.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/A3-工具定义与注册表.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/A4-技能目录旅游化.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/A4-技能目录旅游化.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/A5-页面动作与输出模型.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/A5-页面动作与输出模型.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/A6-校验器与ID处理.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/A6-校验器与ID处理.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/A7-提示词与服务对外信息.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/A7-提示词与服务对外信息.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/A8+C5-包名改旅游语义.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/A8+C5-包名改旅游语义.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/C1-配置基线.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/C1-配置基线.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/C2-Redis客户端改用配置.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/C2-Redis客户端改用配置.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/C3-JWT签发支持角色.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/C3-JWT签发支持角色.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/C4-新增dev-token接口.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/C4-新增dev-token接口.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/修改代码顺序文档/后端/代码修改顺序-总览.md" beforeDir="false" afterPath="$PROJECT_DIR$/修改代码顺序文档/后端/代码修改顺序-总览.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -26,6 +39,7 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Python Script" />
+        <option value="Jupyter Notebook" />
       </list>
     </option>
   </component>
@@ -48,6 +62,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "ASKED_MARK_IGNORED_FILES_AS_EXCLUDED": "true",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python.main (1).executor": "Run",
     "Python.main.executor": "Run",
@@ -56,7 +71,7 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "aliyunEcs",
-    "last_opened_file_path": "C:/Users/18705/Desktop/尚硅谷大模型项目实战之电商小二/travel-data",
+    "last_opened_file_path": "C:/Users/18705/Desktop/尚硅谷大模型项目实战之电商小二/travel-data/修改代码顺序文档",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
     "node.js.detected.package.tslint": "true",
@@ -70,15 +85,19 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\修改代码顺序文档" />
       <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data" />
       <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\ai-service" />
       <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\customer-service" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\修改代码顺序文档" />
+      <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\修改代码顺序文档\后端" />
+      <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\修改代码顺序文档\前端" />
       <recent name="C:\Users\18705\Desktop\尚硅谷大模型项目实战之电商小二\travel-data\ai-service\test" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.main (1)">
+  <component name="RunManager" selected="Python.test">
     <configuration name="main (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="travel-ai-service" />
       <option name="ENV_FILES" value="" />
@@ -156,9 +175,9 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.test" />
         <item itemvalue="Python.main (1)" />
         <item itemvalue="Python.main" />
-        <item itemvalue="Python.test" />
       </list>
     </recent_temporary>
   </component>
@@ -177,7 +196,8 @@
       <option name="presentableId" value="Default" />
       <updated>1796459350304</updated>
       <workItem from="1796459351540" duration="901000" />
-      <workItem from="1796478670437" duration="40778000" />
+      <workItem from="1796478670437" duration="41581000" />
+      <workItem from="1796606053135" duration="11562000" />
     </task>
     <task id="LOCAL-00001" summary="&quot;完成后端3个服务的测试&quot;">
       <option name="closed" value="true" />
@@ -219,7 +239,23 @@
       <option name="project" value="LOCAL" />
       <updated>1796570322839</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="&quot;已经部署到阿里云&quot;">
+      <option name="closed" value="true" />
+      <created>1796576558120</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1796576558120</updated>
+    </task>
+    <task id="LOCAL-00007" summary="&quot;完成云端双模式&quot;">
+      <option name="closed" value="true" />
+      <created>1796579716086</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1796579716086</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -241,11 +277,13 @@
     <MESSAGE value="&quot;完成2个前端（用户侧和管理员侧的适配&quot;" />
     <MESSAGE value="&quot;完成2个前端（用户侧和管理员侧的界面美化&quot;" />
     <MESSAGE value="&quot;完成2个前端（用户侧和管理员侧的界面美化(id名微调）&quot;" />
-    <option name="LAST_COMMIT_MESSAGE" value="&quot;完成2个前端（用户侧和管理员侧的界面美化(id名微调）&quot;" />
+    <MESSAGE value="&quot;已经部署到阿里云&quot;" />
+    <MESSAGE value="&quot;完成云端双模式&quot;" />
+    <option name="LAST_COMMIT_MESSAGE" value="&quot;完成云端双模式&quot;" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/travel_data$main__1_.coverage" NAME="main (1) 覆盖结果" MODIFIED="1796541865311" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/ai-service/atguigu" />
-    <SUITE FILE_PATH="coverage/travel_data$test.coverage" NAME="test 覆盖结果" MODIFIED="1796483698851" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/ai-service" />
+    <SUITE FILE_PATH="coverage/travel_data$test.coverage" NAME="test 覆盖结果" MODIFIED="1796624961758" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/ai-service" />
     <SUITE FILE_PATH="coverage/travel_data$main.coverage" NAME="main 覆盖结果" MODIFIED="1796541841770" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/travel-service/app" />
   </component>
 </project>

@@ -28,6 +28,7 @@ dist/
 deploy/dumps/*.sql
 deploy/init/mysql/*.sql
 deploy/.env
+deploy/kaggle/
 logs/deploy_key*
 
 # ---------- 运行产物 ----------
@@ -48,3 +49,4 @@ desktop.ini
 .ipynb_checkpoints/
 *.egg
 *.whl
+test

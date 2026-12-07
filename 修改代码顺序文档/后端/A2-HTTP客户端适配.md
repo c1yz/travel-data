@@ -3,7 +3,7 @@
 > 所属大块：ai-service
 > 前置模块：A1（配置字段改名，`settings.travel_base_url` 已就绪）
 > 后续模块：A3（工具定义与注册表）
-> 本模块边界：只改 `ai-service/atguigu/infrastructure/client.py`；`tools/executor.py`、`tools/definitions.py`、校验器、提示词本模块都不动。
+> 本模块边界：只改 `../../ai-service/atguigu/infrastructure/client.py`；`tools/executor.py`、`tools/definitions.py`、校验器、提示词本模块都不动。
 
 ---
 
@@ -11,8 +11,8 @@
 
 | 编号 | 文件（相对 `travel-data\`） | 改什么 | 是否改变运行行为 |
 |---|---|---|---|
-| 1 | `ai-service/atguigu/infrastructure/client.py` | `get_json` 增加 `unwrap_list` 参数：列表接口把 `data` 取成 `data.list` | 是（列表工具拿到的 `data` 从对象变成数组） |
-| 2 | `ai-service/atguigu/infrastructure/client.py` | HTTP 4xx/5xx 时解析响应体，把后端 `message` 带进异常 | 是（失败原因从状态码变成可读文案） |
+| 1 | `../../ai-service/atguigu/infrastructure/client.py` | `get_json` 增加 `unwrap_list` 参数：列表接口把 `data` 取成 `data.list` | 是（列表工具拿到的 `data` 从对象变成数组） |
+| 2 | `../../ai-service/atguigu/infrastructure/client.py` | HTTP 4xx/5xx 时解析响应体，把后端 `message` 带进异常 | 是（失败原因从状态码变成可读文案） |
 
 **不需要做的事**：不要给响应再包一层信封。travel-service 已经原生返回 `{success, code, message, data}`，与 `tools/executor.py:14-21` 的 `ToolResult` 字段完全一致，直接返回即可。
 
@@ -22,7 +22,7 @@
 
 ### 1.1 位置
 
-文件：`ai-service/atguigu/infrastructure/client.py`
+文件：`../../ai-service/atguigu/infrastructure/client.py`
 
 当前第 14–18 行：
 
@@ -114,7 +114,7 @@
 
 ### 2.1 位置
 
-文件：`ai-service/atguigu/infrastructure/client.py`
+文件：`../../ai-service/atguigu/infrastructure/client.py`
 
 当前第 40 行：
 
@@ -179,11 +179,11 @@
 
 | 文件/内容 | 为什么本模块不动 |
 |---|---|
-| `ai-service/atguigu/agent/harness/tools/executor.py` | `ToolResult` 与失败兜底逻辑已适配信封，无需改 |
-| `ai-service/atguigu/agent/harness/tools/definitions.py` | 工具替换属于 A3；A3 调用时传 `unwrap_list` |
-| `ai-service/atguigu/agent/harness/tools/catelog.py` | 属于 A3 |
+| `../../ai-service/atguigu/agent/harness/tools/executor.py` | `ToolResult` 与失败兜底逻辑已适配信封，无需改 |
+| `../../ai-service/atguigu/agent/harness/tools/definitions.py` | 工具替换属于 A3；A3 调用时传 `unwrap_list` |
+| `../../ai-service/atguigu/agent/harness/tools/catelog.py` | 属于 A3 |
 | `ai-service/atguigu/agent/harness/validator/*` | 数据形状在 A2 已统一，校验规则修改属于 A6 |
-| `ai-service/atguigu/common/settings.py` | A1 已完成 |
+| `../../ai-service/atguigu/common/settings.py` | A1 已完成 |
 | 类名 `EcommerceClient` | 改名不在本模块范围；如后续要改，需同步所有工具定义 |
 | 请求头 / Bearer 逻辑 | travel-service 已支持 JWT，保持现状 |
 

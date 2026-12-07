@@ -3,7 +3,7 @@
 > 所属大块：customer-service
 > 前置模块：C1（已完成 `settings.redis_url` 与 `.env` 的 `REDIS_URL`）
 > 后续模块：C3（JWT 签发支持 role）
-> 本模块边界：只改 `customer-service/atguigu/infrastructure/redis_client.py`；`settings.py`（C1 已改）、`routers/realtime.py`、`worker/realtime.py`、`db.py` 本模块都不动。
+> 本模块边界：只改 `../../customer-service/atguigu/infrastructure/redis_client.py`；`settings.py`（C1 已改）、`routers/realtime.py`、`worker/realtime.py`、`db.py` 本模块都不动。
 
 ---
 
@@ -11,7 +11,7 @@
 
 | 文件（相对 `travel-data\`） | 改什么 | 是否改变运行行为 |
 |---|---|---|
-| `customer-service/atguigu/infrastructure/redis_client.py` | Redis 地址由硬编码改为从 `settings.redis_url` 读取 | 否（地址值不变，只是来源变了） |
+| `../../customer-service/atguigu/infrastructure/redis_client.py` | Redis 地址由硬编码改为从 `settings.redis_url` 读取 | 否（地址值不变，只是来源变了） |
 
 改完后对外仍然导出同名的 `redis_client` 单例，两个使用方（`app/routers/realtime.py:7`、`app/worker/realtime.py:14`）不需要任何改动。
 
@@ -21,7 +21,7 @@
 
 ### 1.1 位置
 
-文件：`customer-service/atguigu/infrastructure/redis_client.py`
+文件：`../../customer-service/atguigu/infrastructure/redis_client.py`
 
 当前全文（5 行有效代码）：
 
@@ -45,7 +45,7 @@ redis_client = Redis.from_url(url="redis://192.168.100.100:6379/0", decode_respo
    C1 已经在 `Settings` 里新增了 `redis_url`、在 `.env` 里加了 `REDIS_URL`，如果这里继续写死，C1 的配置就是"死配置"——配了但没人读，改 `.env` 不会生效，维护者会被误导。
 
 2. **与项目其它基础设施的写法不一致。**
-   同目录的 `customer-service/atguigu/infrastructure/db.py` 是标准做法：
+   同目录的 `../../customer-service/atguigu/infrastructure/db.py` 是标准做法：
 
    ```python
    engine = create_async_engine(url=get_settings().database_url, echo=False)
@@ -57,7 +57,7 @@ redis_client = Redis.from_url(url="redis://192.168.100.100:6379/0", decode_respo
    当前 Redis 是 VM 上的 `192.168.100.100:6379`；如果以后把 Redis 部署到别的机器、换库号（`/0` → `/1`）、或在容器里用服务名访问，C1 已经可以只改 `.env`，而这段代码会强制你改 `.py` 并重新发布。
 
 4. **这个地址确实容易写错，项目里已经有反例。**
-   `customer-service/atguigu/test/redis_test.py` 里还留着另一个硬编码地址 `192.168.200.158`（旧环境）。同一个项目里出现多个写死的 Redis 主机，正是"地址不集中"带来的问题。C2 只处理生产代码里的这个写死点，测试脚本不在本模块范围。
+   `../../customer-service/atguigu/test/redis_test.py` 里还留着另一个硬编码地址 `192.168.200.158`（旧环境）。同一个项目里出现多个写死的 Redis 主机，正是"地址不集中"带来的问题。C2 只处理生产代码里的这个写死点，测试脚本不在本模块范围。
 
 5. **可测试性差。**
    如果想把测试或本地调试指向另一个 Redis，只能改代码；走配置后，换一个 `.env` 或环境变量即可。
@@ -111,12 +111,12 @@ redis_client = Redis.from_url(
 
 | 文件 | 为什么不动 |
 |---|---|
-| `customer-service/atguigu/common/settings.py` | C1 已加 `redis_url`，本模块只消费 |
-| `customer-service/.env` | C1 已加 `REDIS_URL`，本模块不改值 |
-| `customer-service/atguigu/app/routers/realtime.py` | 只 import `redis_client`，单例名字不变，无需改 |
-| `customer-service/atguigu/app/worker/realtime.py` | 同上 |
-| `customer-service/atguigu/infrastructure/db.py` | 数据库配置不在 C2 范围 |
-| `customer-service/atguigu/test/redis_test.py` | 测试脚本里的旧地址（192.168.200.158）不在本模块处理，避免扩大范围 |
+| `../../customer-service/atguigu/common/settings.py` | C1 已加 `redis_url`，本模块只消费 |
+| `../../customer-service/.env` | C1 已加 `REDIS_URL`，本模块不改值 |
+| `../../customer-service/atguigu/app/routers/realtime.py` | 只 import `redis_client`，单例名字不变，无需改 |
+| `../../customer-service/atguigu/app/worker/realtime.py` | 同上 |
+| `../../customer-service/atguigu/infrastructure/db.py` | 数据库配置不在 C2 范围 |
+| `../../customer-service/atguigu/test/redis_test.py` | 测试脚本里的旧地址（192.168.200.158）不在本模块处理，避免扩大范围 |
 
 ---
 

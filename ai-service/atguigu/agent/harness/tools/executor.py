@@ -89,7 +89,8 @@ class ToolExecutor:
         async with  async_session_factory() as session:
             agent_tool_call = AgentToolCall(
                 trace_id=trace_id,
-                tool_call_id=tool_call_id,
+                # Kaggle/Gemini 代理返回的 tool_call_id 可能超过 120 字符，按列宽截断
+                tool_call_id=tool_call_id[:120],
                 tool_name=tool_name,
                 arguments=tool_arguments,
                 result=tool_result.model_dump(),

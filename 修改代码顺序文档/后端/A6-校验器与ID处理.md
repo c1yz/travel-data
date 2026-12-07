@@ -11,11 +11,11 @@
 
 | 编号 | 文件（相对 `travel-data\`） | 改什么 | 是否改变运行行为 |
 |---|---|---|---|
-| 1 | `ai-service/atguigu/agent/harness/validator/action.py` | 列表动作跳过校验；详情不限状态；取消仅 `pending_payment`；订单 ID 按数字比较 | 是（页面动作校验规则变化） |
-| 2 | `ai-service/atguigu/agent/harness/validator/validator.py` | 降级文案去掉"物流/售后"；澄清选项改用旅游订单字段 | 是（澄清卡片内容变化） |
-| 3 | `ai-service/atguigu/agent/harness/validator/answer.py` | 资源编号正则改为旅游订单号；状态表改旅游枚举 | 是（事实校验规则变化） |
-| 4 | `ai-service/atguigu/agent/harness/validator/jev.py` | "与电商无关"→"与旅游无关"；只读护栏去掉"修改地址" | 是（语义护栏文案变化） |
-| 5 | `ai-service/atguigu/common/utils.py` | 删除 `normalized_resource_id` | 否（已无调用方） |
+| 1 | `../../ai-service/atguigu/agent/harness/validator/action.py` | 列表动作跳过校验；详情不限状态；取消仅 `pending_payment`；订单 ID 按数字比较 | 是（页面动作校验规则变化） |
+| 2 | `../../ai-service/atguigu/agent/harness/validator/validator.py` | 降级文案去掉"物流/售后"；澄清选项改用旅游订单字段 | 是（澄清卡片内容变化） |
+| 3 | `../../ai-service/atguigu/agent/harness/validator/answer.py` | 资源编号正则改为旅游订单号；状态表改旅游枚举 | 是（事实校验规则变化） |
+| 4 | `../../ai-service/atguigu/agent/harness/validator/jev.py` | "与电商无关"→"与旅游无关"；只读护栏去掉"修改地址" | 是（语义护栏文案变化） |
+| 5 | `../../ai-service/atguigu/common/utils.py` | 删除 `normalized_resource_id` | 否（已无调用方） |
 
 **这个模块必须和 A5 连在一起验收**：A5 只改了动作定义，A6 才把校验规则接上；只做 A5 不做 A6，`browse_orders` 会报错。
 
@@ -25,7 +25,7 @@
 
 ### 1.1 位置
 
-文件：`ai-service/atguigu/agent/harness/validator/action.py`（共 81 行）
+文件：`../../ai-service/atguigu/agent/harness/validator/action.py`（共 81 行）
 
 ### 1.2 原代码为什么不适配
 
@@ -76,7 +76,7 @@
 
 ### 2.1 位置
 
-文件：`ai-service/atguigu/agent/harness/validator/validator.py`（共 142 行）
+文件：`../../ai-service/atguigu/agent/harness/validator/validator.py`（共 142 行）
 
 ### 2.2 原代码为什么不适配
 
@@ -137,7 +137,7 @@ def _build_clarify_choices(tool_calls: list[AgentToolCall]) -> list[dict[str, An
 
 ### 3.1 位置
 
-文件：`ai-service/atguigu/agent/harness/validator/answer.py`（共 112 行）
+文件：`../../ai-service/atguigu/agent/harness/validator/answer.py`（共 112 行）
 
 ### 3.2 原代码为什么不适配
 
@@ -204,7 +204,7 @@ for resource_id in set(re.findall(RESOURCE_ID_RE, reply_text)):
 
 ### 4.1 位置
 
-文件：`ai-service/atguigu/agent/harness/validator/jev.py`（共 105 行）
+文件：`../../ai-service/atguigu/agent/harness/validator/jev.py`（共 105 行）
 
 ### 4.2 原代码为什么不适配
 
@@ -228,7 +228,7 @@ for resource_id in set(re.findall(RESOURCE_ID_RE, reply_text)):
 
 ### 5.1 位置
 
-文件：`ai-service/atguigu/common/utils.py`（共 22 行）
+文件：`../../ai-service/atguigu/common/utils.py`（共 22 行）
 
 ### 5.2 原代码为什么不适配
 
@@ -744,9 +744,9 @@ def get_utcnow() -> datetime:
 | 文件/内容 | 为什么本模块不动 |
 |---|---|
 | `ai-service/atguigu/agent/harness/tools/*` | A3 已完成；工具参数类型固定为 `int`，本模块只做比较兼容 |
-| `ai-service/atguigu/agent/harness/rule/action.py`、`agent/llm/output.py` | A5 已完成 |
-| `ai-service/atguigu/agent/llm/prompt.py` | 提示词属于 A7 |
-| `ai-service/atguigu/agent/harness/rule/skill.py` | A4 已完成 |
+| `../../ai-service/atguigu/agent/harness/rule/action.py`、`agent/llm/output.py` | A5 已完成 |
+| `../../ai-service/atguigu/agent/llm/prompt.py` | 提示词属于 A7 |
+| `../../ai-service/atguigu/agent/harness/rule/skill.py` | A4 已完成 |
 | `ai-service/atguigu/infrastructure/*` | A1/A2 已完成 |
 
 ---
