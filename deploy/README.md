@@ -201,9 +201,23 @@ docker compose up -d web
   docker compose exec -T postgres pg_dump -U app -d customer_service > backup_customer.sql
   ```
 
-## 主模型：Kaggle Model Proxy（Gemini 3.6 Flash）
+## 模型配置（Qwen 主模型）
 
-ai-service 的主模型已从 DeepSeek 换成 Kaggle Model Proxy 的 Gemini 3.6 Flash：
+ai-service 当前主模型是阿里百炼的 Qwen `qwen4-35b-a3b`，备用 DeepSeek `deepseek-flash`：
+
+```ini
+LLM_FALLBACK_MODEL=qwen4-35b-a3b
+LLM_FALLBACK_API_KEY=<百炼 Key>
+LLM_FALLBACK_BASE_URL=https://<workspaceId>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+
+DEEPSEEK_MODEL=deepseek-flash
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_API_KEY=<DeepSeek Key>
+```
+
+### Kaggle Model Proxy（当前停用）
+
+以下配置保留，但 Kaggle 账号当前返回 `User location "CN" is not supported`，所以不在模型链里。以后换到支持地区的账号可以再启用：
 
 - 走 OpenAI 兼容接口（`ChatOpenAI`）；`MODEL_PROXY_URL` 以 `/models` 结尾时，代码会自动补 `/openapi`
 - `.env` 配置：
@@ -240,31 +254,16 @@ ai-service 的主模型已从 DeepSeek 换成 Kaggle Model Proxy 的 Gemini 3.6 
 
 - **重要限制**：Kaggle Model Proxy 凭证有效期很短（实测约 20 分钟）。自动刷新已经覆盖，但依赖 Kaggle 账号的 `refresh_token` 长期有效；如果账号风控/撤销授权，模型会失败。长期稳定生产仍建议使用长期 Key 的模型 API。
 
-## 模型失败重试链（共 4 次）
+## 模型失败重试链（共 3 次）
 
-单次模型调用失败时，`ModelFallbackMiddleware` 按以下顺序切换，共 4 次机会：
+单次模型调用失败时，`ModelFallbackMiddleware` 按以下顺序切换：
 
-1. Kaggle Gemini 3.6 Flash（主模型）
-2. DeepSeek `deepseek-flash`
-3. Qwen `qwen4-35b-a3b`
-4. Qwen `qwen4-35b-a3b`（同一模型再试一次）
+1. Qwen `qwen4-35b-a3b`（主模型）
+2. Qwen `qwen4-35b-a3b`（再试一次）
+3. DeepSeek `deepseek-flash`
 
-对应 `.env`：
-
-```ini
-DEEPSEEK_MODEL=deepseek-flash
-DEEPSEEK_BASE_URL=https://api.deepseek.com
-DEEPSEEK_API_KEY=<旧 DeepSeek Key>
-DEEPSEEK_MAX_RETRIES=1
-
-LLM_FALLBACK_MODEL=qwen4-35b-a3b
-LLM_FALLBACK_MAX_RETRIES=0
-LLM_FALLBACK_API_KEY=<百炼 Key>
-LLM_FALLBACK_BASE_URL=https://<workspaceId>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
-```
-
-`DEEPSEEK_API_KEY` 留空时，DeepSeek 这一步会被跳过，链路自动退化为 Kaggle -> Qwen -> Qwen（3 次）。
-`AGENT_MAX_ATTEMPTS` 是“输出校验失败后重新调用 Agent”的次数，与上面的模型链无关，不要混淆。
+`DEEPSEEK_API_KEY` 留空时只保留两次 Qwen 尝试。
+`AGENT_MAX_ATTEMPTS` 是“输出校验失败后重新调用 Agent”的次数，与上面的模型链无关。
 
 ## 9. 常见问题
 

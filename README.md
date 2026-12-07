@@ -30,7 +30,7 @@
 - 18 个工具：地区、酒店、景点、机票、火车票、汽车票、接送、订单、退款、知识检索、技能加载
 - 结构化输出 + 输出校验；校验失败会带着错误重新调用 Agent
 - 输入 / 输出语义检查（Jev，阿里百炼 `decision-model`）
-- 模型失败自动切换，共 4 次调用机会：Kaggle → DeepSeek → Qwen → Qwen
+- 模型失败自动切换，共 3 次调用机会：Qwen → Qwen → DeepSeek
 
 ## 系统架构
 
@@ -153,17 +153,15 @@ npm run dev                     # http://127.0.0.1:5174
 
 ## 模型配置
 
-主模型是 Kaggle Model Proxy 上的 Gemini 3.6 Flash，走 OpenAI 兼容接口。单次调用失败时按顺序切换：
+主模型是阿里百炼的 Qwen `qwen4-35b-a3b`。单次调用失败时按顺序切换：
 
-1. Kaggle Gemini 3.6 Flash
-2. DeepSeek `deepseek-flash`
-3. Qwen `qwen4-35b-a3b`
-4. Qwen `qwen4-35b-a3b`（再试一次）
+1. Qwen `qwen4-35b-a3b`（主模型）
+2. Qwen `qwen4-35b-a3b`（再试一次）
+3. DeepSeek `deepseek-flash`
 
-`DEEPSEEK_API_KEY` 未配置时会跳过第 2 步，链路退化为 Kaggle → Qwen → Qwen。  
+`DEEPSEEK_API_KEY` 未配置时只保留两次 Qwen 尝试。  
+Kaggle Gemini 3.6 Flash 因账号地区限制当前不在链路里；原来的 Kaggle 凭证刷新容器保留，后续有可用账号时可以再切回。  
 `AGENT_MAX_ATTEMPTS` 是“输出校验失败后重新调用 Agent”的次数，和模型切换链不是一回事。
-
-Kaggle 凭证有效期约 20 分钟，服务器上由 `kaggle-refresh` 容器定时刷新，ai-service 检测到文件变化后自动重建 Agent，不需要重启服务。
 
 (因jev模型的使用需要翻墙，连接不稳定，本项目改用阿里巴巴的decision-model模型,部分变量名未做修改)
 决策模型使用阿里百炼 `decision-model`，负责输入转人工判断与输出语义护栏；百炼不可达时可设 `JEV_ENABLED=false` 关闭。
