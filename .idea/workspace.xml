@@ -6,6 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="de0c05cb-a006-4824-b958-bb002f61d17b" name="更改" comment="&quot;完成readme.md编写&quot;">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -186,7 +187,7 @@
       <updated>1796459350304</updated>
       <workItem from="1796459351540" duration="901000" />
       <workItem from="1796478670437" duration="41581000" />
-      <workItem from="1796606053135" duration="13458000" />
+      <workItem from="1796606053135" duration="14831000" />
     </task>
     <task id="LOCAL-00001" summary="&quot;完成后端3个服务的测试&quot;">
       <option name="closed" value="true" />
@@ -276,7 +277,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796634548539</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="&quot;完成readme.md编写&quot;">
+      <option name="closed" value="true" />
+      <created>1796635665865</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1796635665865</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

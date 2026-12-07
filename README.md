@@ -165,7 +165,8 @@ npm run dev                     # http://127.0.0.1:5174
 
 Kaggle 凭证有效期约 20 分钟，服务器上由 `kaggle-refresh` 容器定时刷新，ai-service 检测到文件变化后自动重建 Agent，不需要重启服务。
 
-Jev 使用阿里百炼 `decision-model`，负责输入转人工判断与输出语义护栏；百炼不可达时可设 `JEV_ENABLED=false` 关闭。
+(因jev模型的使用需要翻墙，连接不稳定，本项目改用阿里巴巴的decision-model模型,部分变量名未做修改)
+决策模型使用阿里百炼 `decision-model`，负责输入转人工判断与输出语义护栏；百炼不可达时可设 `JEV_ENABLED=false` 关闭。
 
 详细配置见 [deploy/README.md](deploy/README.md)。
 
@@ -197,7 +198,7 @@ cd test
 .\run_tests.ps1
 ```
 
-真实对话 E2E（会消耗模型 / Jev 额度）：
+真实对话 E2E（会消耗模型 / decision-model 额度）：
 
 ```powershell
 cd ..\travel-service
